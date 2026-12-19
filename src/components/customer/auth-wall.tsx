@@ -1,116 +1,95 @@
 "use client";
 
-import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import { BadgeCheck, Bike, Home, Megaphone, ShieldCheck, Wrench } from "lucide-react";
+import { BadgeCheck, Clock, MapPin, Phone } from "lucide-react";
+import { WhatsAppIcon } from "@/components/shared/whatsapp-icon";
+import { TRADES } from "@/lib/trades";
 
-/** Pastes a poster onto the wall: it drops in slightly crooked and settles. */
-function Poster({ tilt, order, className, children }: { tilt: number; order: number; className: string; children: React.ReactNode }) {
-  const reduce = useReducedMotion();
+const photo = (url: string) => `${url}?auto=format&fit=crop&w=420&q=60`;
+const unsplash = (id: string) => photo(`https://images.unsplash.com/photo-${id}`);
+const pro = (slug: string) => photo(TRADES.find((item) => item.slug === slug)?.image || TRADES[0].image);
+
+type Tile =
+  | { kind: "ad"; image: string; label: string; title: string; price: string }
+  | { kind: "pro"; image: string; label: string; title: string; area: string };
+
+// Sample notices for the backdrop only: they are decoration, not live listings.
+const ADS: Tile[] = [
+  { kind: "ad", image: unsplash("1503376780353-7e6692767b70"), label: "Vehicles", title: "Sedan, single owner", price: "₹6,40,000" },
+  { kind: "ad", image: unsplash("1560518883-ce09059eeffa"), label: "Real Estate", title: "3 BHK villa near the beach", price: "₹72,00,000" },
+  { kind: "ad", image: unsplash("1505740420928-5e560c06d30e"), label: "Items for Sale", title: "Wireless headphones", price: "₹3,499" },
+  { kind: "ad", image: unsplash("1522708323590-d24dbb6b0267"), label: "For Rent", title: "2 rooms with parking", price: "₹8,500 a month" },
+  { kind: "ad", image: unsplash("1514888286974-6c03e2ca1dba"), label: "Pets", title: "Kitten looking for a home", price: "Free" },
+  { kind: "ad", image: unsplash("1542291026-7eec264c27ff"), label: "Items for Sale", title: "Running shoes, new", price: "₹1,999" },
+  { kind: "ad", image: unsplash("1558981403-c5f9899a28bc"), label: "Vehicles", title: "Bike in good condition", price: "₹48,000" },
+  { kind: "ad", image: unsplash("1555041469-a586c61ea9bc"), label: "Items for Sale", title: "Three seater sofa", price: "₹12,000" },
+];
+
+const PROS: Tile[] = [
+  { kind: "pro", image: pro("plumber"), label: "Local Pro", title: "Plumber", area: "Lawspet" },
+  { kind: "pro", image: pro("electrician"), label: "Local Pro", title: "Electrician", area: "Muthialpet" },
+  { kind: "pro", image: pro("carpenter"), label: "Local Pro", title: "Carpenter", area: "Villianur" },
+  { kind: "pro", image: pro("painter"), label: "Local Pro", title: "Painter", area: "Reddiarpalayam" },
+  { kind: "pro", image: pro("mason"), label: "Local Pro", title: "Mason", area: "Kalapet" },
+  { kind: "pro", image: pro("mechanic"), label: "Local Pro", title: "Mechanic", area: "Ariyankuppam" },
+  { kind: "pro", image: pro("driver"), label: "Local Pro", title: "Driver", area: "White Town" },
+  { kind: "pro", image: pro("ac-appliance-repair"), label: "Local Pro", title: "AC repair", area: "Mudaliarpet" },
+];
+
+/** Column `n` gets its own mix, so ads and people alternate and neighbours never match. */
+const column = (n: number) => [0, 1, 2, 3].map((i) => ((n + i) % 2 ? PROS : ADS)[(n * 3 + i) % 8]);
+
+const STATUS = [
+  { text: "Approved", icon: BadgeCheck, tone: "bg-emerald-600" },
+  { text: "Waiting for review", icon: Clock, tone: "bg-amber-600" },
+  { text: "Verified", icon: BadgeCheck, tone: "bg-blue-600" },
+];
+
+function Card({ tile, status }: { tile: Tile; status?: (typeof STATUS)[number] }) {
   return (
-    <motion.div
-      initial={reduce ? false : { opacity: 0, scale: 1.18, y: -26, rotate: tilt * 3 }}
-      animate={{ opacity: 1, scale: 1, y: 0, rotate: tilt }}
-      transition={{ type: "spring", stiffness: 260, damping: 19, delay: 0.15 + order * 0.16 }}
-      className={`relative shadow-[0_18px_30px_-14px_rgba(5,10,35,0.7)] ${className}`}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-/** A strip of sticky tape holding a poster corner. */
-const Tape = ({ className }: { className: string }) => <span aria-hidden className={`absolute h-5 w-16 bg-white/45 backdrop-blur-[1px] ${className}`} />;
-
-const TABS = [
-  ["plumber", "Plumber"],
-  ["electrician", "Electrician"],
-  ["painter", "Painter"],
-  ["carpenter", "Carpenter"],
-  ["driver", "Driver"],
-  ["cook-catering", "Cook"],
-] as const;
-
-/** Customer side: the town wall, pasted with the kind of notices the site carries. */
-export function TownWall() {
-  return (
-    <div className="relative flex h-full flex-col justify-center gap-7 px-8 py-10 xl:px-14">
-      <div>
-        <h2 className="max-w-md font-display text-3xl font-extrabold leading-[1.15] text-white xl:text-[2.6rem]">Put your ad up. Find a pair of hands nearby.</h2>
-        <p className="mt-3 max-w-md text-sm text-blue-100 xl:text-base">Rooms, bikes, jobs and skilled people from your own town, all on one wall.</p>
-      </div>
-
-      <div className="grid max-w-xl grid-cols-2 gap-5">
-        <Poster tilt={-3} order={0} className="bg-[#FFC531] p-4 text-[#14245C]">
-          <Tape className="-left-4 -top-2 -rotate-45" />
-          <p className="flex items-center justify-between text-3xl font-black leading-none">To let <Home className="h-7 w-7" strokeWidth={2.2} /></p>
-          <p className="mt-2 text-sm font-bold">2 rooms with parking, Lawspet</p>
-          <p className="mt-1 text-lg font-black">₹8,500 a month</p>
-        </Poster>
-
-        <Poster tilt={2.5} order={1} className="bg-white p-4 text-[#14245C]">
-          <Tape className="-right-4 -top-2 rotate-45" />
-          <p className="flex items-center justify-between text-3xl font-black leading-none text-[#E8620C]">Sale <Bike className="h-7 w-7" strokeWidth={2.2} /></p>
-          <p className="mt-2 text-sm font-bold">Scooter, single owner, good mileage</p>
-          <p className="mt-1 text-lg font-black">₹32,000</p>
-        </Poster>
-
-        <Poster tilt={-1} order={2} className="col-span-2 bg-[#FDFDFB] text-[#14245C]">
-          <Tape className="left-1/2 -top-2.5 -translate-x-1/2" />
-          <div className="flex items-center gap-3 px-5 pb-3 pt-5">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#14245C] text-white"><Wrench className="h-5 w-5" /></span>
-            <div>
-              <p className="text-xl font-black leading-tight xl:text-2xl">Need work done at home?</p>
-              <p className="text-sm font-medium text-slate-600">Tear off a tab to see who is nearby.</p>
+    <div className="pb-4">
+      <div className="overflow-hidden rounded-2xl bg-white text-slate-900">
+        <div className="relative">
+          <img src={tile.image} alt="" decoding="async" draggable={false} className="aspect-[4/3] w-full bg-slate-200 object-cover" />
+          {status && <span className={`absolute left-2 top-2 inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-bold text-white ${status.tone}`}><status.icon className="h-3 w-3" /> {status.text}</span>}
+        </div>
+        <div className="p-3">
+          <p className="text-[11px] font-bold text-[#E8620C]">{tile.label}</p>
+          <p className="truncate text-sm font-extrabold">{tile.title}</p>
+          {tile.kind === "ad" ? (
+            <p className="mt-0.5 text-base font-black text-[#23399a]">{tile.price}</p>
+          ) : (
+            <div className="mt-1 flex items-center justify-between gap-2">
+              <span className="flex min-w-0 items-center gap-1 text-xs font-medium text-slate-500"><MapPin className="h-3 w-3 shrink-0" /><span className="truncate">{tile.area}</span></span>
+              <span className="flex shrink-0 gap-1">
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-[#23399a] text-white"><Phone className="h-3.5 w-3.5" /></span>
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-[#25D366] text-white"><WhatsAppIcon className="h-3.5 w-3.5" /></span>
+              </span>
             </div>
-          </div>
-          <div className="grid grid-cols-6 border-t-2 border-dashed border-slate-300">
-            {TABS.map(([slug, name]) => (
-              <Link key={slug} href={`/pros?trade=${slug}`} aria-label={`Find a ${name.toLowerCase()} nearby`} className="group flex h-28 origin-top items-center justify-center border-r border-dashed border-slate-300 bg-[#FDFDFB] transition duration-300 last:border-r-0 hover:translate-y-2 hover:rotate-3 hover:bg-[#F7791E] hover:text-white hover:shadow-xl focus-visible:translate-y-2">
-                <span className="rotate-180 text-[13px] font-extrabold [writing-mode:vertical-rl]">{name}</span>
-              </Link>
-            ))}
-          </div>
-        </Poster>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
-const QUEUE = [
-  { icon: Megaphone, title: "Bakery opening offer", meta: "Ad waiting for review", stamp: "Approved", tone: "border-emerald-600 text-emerald-600", tilt: -2.5 },
-  { icon: Wrench, title: "Electrician, Muthialpet", meta: "Local pro listing", stamp: "Verified", tone: "border-blue-600 text-blue-600", tilt: 2 },
-  { icon: ShieldCheck, title: "Too good to be true", meta: "Reported by 3 people", stamp: "Removed", tone: "border-rose-600 text-rose-600", tilt: -1.5 },
-];
+/** Which columns show at each screen width. */
+const SHOW = ["", "", "hidden sm:block", "hidden lg:block", "hidden xl:block", "hidden xl:block"];
 
-/** Admin side: the approval desk, where each notice gets its stamp. */
-export function ReviewDesk() {
-  const reduce = useReducedMotion();
+/** Full-screen wall of ads and local pros drifting behind the sign-in card. Admins see review statuses on it. */
+export function AuthBackdrop({ admin }: { admin: boolean }) {
   return (
-    <div className="relative flex h-full flex-col justify-center gap-7 px-8 py-10 xl:px-14">
-      <div>
-        <h2 className="max-w-md font-display text-3xl font-extrabold leading-[1.15] text-white xl:text-[2.6rem]">Keep the town&rsquo;s wall clean.</h2>
-        <p className="mt-3 max-w-md text-sm text-emerald-100 xl:text-base">Approve ads, check local pros and clear reports from one place.</p>
-      </div>
-      <div className="max-w-md space-y-4">
-        {QUEUE.map((item, index) => (
-          <Poster key={item.title} tilt={item.tilt} order={index} className="flex items-center gap-3 bg-white p-4 text-slate-900">
-            <span className="grid h-11 w-11 shrink-0 place-items-center bg-slate-100"><item.icon className="h-5 w-5" /></span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-extrabold">{item.title}</p>
-              <p className="text-sm text-slate-500">{item.meta}</p>
+    <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden" style={{ backgroundColor: admin ? "#0a2b27" : "#101c55" }}>
+      <div className="absolute -inset-x-[12%] -inset-y-[22%] grid -rotate-6 grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        {SHOW.map((show, n) => (
+          <div key={n} className={`min-h-0 ${show}`}>
+            {/* the list is doubled so sliding by half of it loops without a jump */}
+            <div className="auth-drift" style={{ animationDuration: `${52 + (n % 3) * 14}s`, animationDirection: n % 2 ? "reverse" : "normal" }}>
+              {[...column(n), ...column(n)].map((tile, i) => <Card key={i} tile={tile} status={admin ? STATUS[(n + (i % 4)) % STATUS.length] : undefined} />)}
             </div>
-            <motion.span
-              initial={reduce ? false : { opacity: 0, scale: 2.6, rotate: -28 }}
-              animate={{ opacity: 1, scale: 1, rotate: -9 }}
-              transition={{ type: "spring", stiffness: 420, damping: 17, delay: 0.9 + index * 0.45 }}
-              className={`flex shrink-0 items-center gap-1 border-[3px] px-2 py-1 text-sm font-black ${item.tone}`}
-            >
-              <BadgeCheck className="h-4 w-4" /> {item.stamp}
-            </motion.span>
-          </Poster>
+          </div>
         ))}
       </div>
+      <div className="absolute inset-0" style={{ background: admin ? "radial-gradient(75% 80% at 50% 50%, rgba(8,38,34,.55), rgba(8,38,34,.88))" : "radial-gradient(75% 80% at 50% 50%, rgba(16,28,85,.48), rgba(16,28,85,.86))" }} />
     </div>
   );
 }

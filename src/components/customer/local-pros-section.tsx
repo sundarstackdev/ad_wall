@@ -1,123 +1,150 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Crosshair, PhoneCall, Star, Wrench } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+import { ArrowRight, Crosshair, PhoneCall, Search, Wrench, X } from "lucide-react";
 import { TRADES } from "@/lib/trades";
 import { TRADE_ICONS } from "@/components/customer/trade-icons";
 
-const SHOWN = ["plumber", "electrician", "carpenter", "painter", "mechanic", "driver", "cook-catering"];
-const WORDS = ["plumber", "electrician", "carpenter", "painter", "mechanic", "driver", "cook"];
-const photo = (url: string) => `${url}?auto=format&fit=crop&w=720&q=65`;
+const HOLD = 3200;
+const photo = (url: string) => `${url}?auto=format&fit=crop&w=700&h=800&q=65`;
 
-/** Local Pros band for the home page: a typed trade word, a matching photo, and a clean grid of trades. */
+/**
+ * Local Pros band on the home page: a strip of photographs, one per trade. The active one opens wide;
+ * it moves along by itself and stops while the visitor is pointing at it.
+ */
 export function LocalProsSection() {
   const reduce = useReducedMotion();
-  const [typed, setTyped] = useState(WORDS[0]);
   const [now, setNow] = useState(0);
+  const [held, setHeld] = useState(false);
+  const [wide, setWide] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  const visible = useInView(stage, { margin: "-80px" });
+  // finding a category by typing beats going through twelve photos
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const list = needle ? TRADES.filter((trade) => `${trade.name} ${trade.tip}`.toLowerCase().includes(needle)) : TRADES;
+  const current = needle ? list[0] || TRADES[0] : TRADES[now];
+  // it only advances by itself on wide screens; on phones the visitor swipes and the headline follows
+  const playing = wide && visible && !held && !reduce && !query;
+  const search = (value: string) => {
+    setQuery(value);
+    setNow(0);
+    stage.current?.scrollTo({ left: 0 });
+  };
+
   useEffect(() => {
-    if (reduce) return;
-    let index = 0;
-    let chars = 0;
-    let deleting = false;
-    let timer: ReturnType<typeof setTimeout>;
-    const tick = () => {
-      const word = WORDS[index];
-      if (!deleting) {
-        chars += 1;
-        setTyped(word.slice(0, chars));
-        if (chars === word.length) { deleting = true; timer = setTimeout(tick, 1600); return; }
-        timer = setTimeout(tick, 90);
-      } else {
-        chars -= 1;
-        setTyped(word.slice(0, chars));
-        if (chars === 0) { deleting = false; index = (index + 1) % WORDS.length; setNow(index); timer = setTimeout(tick, 250); return; }
-        timer = setTimeout(tick, 45);
-      }
-    };
-    timer = setTimeout(tick, 600);
+    const query = window.matchMedia("(min-width: 1024px)");
+    const update = () => setWide(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  const followSwipe = (row: HTMLDivElement) => {
+    if (wide) return;
+    const cards = row.children as HTMLCollectionOf<HTMLElement>;
+    const step = cards[1].offsetLeft - cards[0].offsetLeft;
+    const atEnd = row.scrollLeft >= row.scrollWidth - row.clientWidth - 2;
+    setNow(atEnd ? TRADES.length - 1 : Math.min(TRADES.length - 1, Math.round(row.scrollLeft / step)));
+  };
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(() => setNow((value) => (value + 1) % TRADES.length), HOLD);
     return () => clearTimeout(timer);
-  }, [reduce]);
-
-  const current = TRADES.find((trade) => trade.slug === SHOWN[now]) || TRADES[0];
-
-  const CurrentIcon = TRADE_ICONS[current.icon] || Wrench;
+  }, [playing, now]);
 
   return (
     <section className="mx-auto mt-10 px-3 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
-      <div className="neon-border relative isolate overflow-hidden rounded-[2rem] bg-card p-5 shadow-soft sm:p-7">
-        <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 -z-10 h-80 w-80 animate-drift rounded-full bg-pink-400/20 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 -z-10 h-72 w-72 animate-drift rounded-full bg-orange-300/20 blur-3xl [animation-delay:-6s]" />
-        <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-10">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-primary">
-              <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-accent" /></span>
-              Local Pros · near you
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl">
-              Need a{" "}
-              <span className="relative inline-block min-w-[3ch] align-baseline">
-                <span className="text-gradient">{typed}</span>
-                <span aria-hidden className="ml-1 inline-block h-[0.85em] w-[4px] translate-y-[0.08em] animate-pulse rounded-sm bg-pink-500" />
+      <div className="mx-auto max-w-6xl overflow-hidden brand-band rounded-[2rem] border p-4 text-foreground shadow-[0_30px_60px_-35px_rgba(30,41,59,0.45)] sm:p-7">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <h2 className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+              Call your local
+              <span className="block overflow-hidden pb-1">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span key={current.slug} initial={reduce ? false : { y: "100%" }} animate={{ y: 0 }} exit={reduce ? undefined : { y: "-100%" }} transition={{ duration: 0.3, ease: [0.76, 0, 0.18, 1] }} className="block text-[1.6rem] text-[#c2500a] dark:text-[#ffa45c] sm:text-4xl">{current.name}.</motion.span>
+                </AnimatePresence>
               </span>
-              <span className="block text-foreground">near you?</span>
             </h2>
-            <p className="mt-3 max-w-md text-sm text-muted-foreground sm:text-base">Find skilled people close to you in a tap, then call or WhatsApp them directly. No middleman, no fees.</p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link href="/pros" className="btn-shine bg-aurora group inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white shadow-glow transition hover:scale-105 active:scale-95">
-                <Crosshair className="h-4 w-4" /> Find near me <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
-              <Link href="/post?trade=plumber" className="inline-flex items-center gap-2 rounded-full border bg-card px-6 py-3 text-sm font-bold transition hover:border-primary hover:text-primary">
-                <Wrench className="h-4 w-4" /> I am a pro: list free
-              </Link>
-            </div>
-            <p className="mt-4 inline-flex items-center gap-2 text-xs text-muted-foreground"><PhoneCall className="h-3.5 w-3.5 text-accent" /> Free for pros to list. Customers call directly.</p>
+            <p className="mt-1 max-w-md text-sm text-muted-foreground">Skilled people from your town. Call or WhatsApp them directly, with no middleman and no fees.</p>
           </div>
-
-          {/* photo stage: every trade photo is stacked and cross-faded, so there is never a blank frame */}
-          <div className="relative mx-auto w-full max-w-lg pb-5 pl-3">
-            <div aria-hidden className="absolute -left-1 top-4 bottom-1 right-4 rounded-[2rem] bg-gradient-to-br from-pink-500 via-rose-400 to-orange-300" />
-            <div className="relative aspect-[16/10] overflow-hidden rounded-[2rem] bg-slate-200 shadow-[0_30px_60px_-30px_rgba(15,23,42,0.6)] ring-4 ring-card">
-              {SHOWN.map((slug) => {
-                const trade = TRADES.find((item) => item.slug === slug);
-                if (!trade) return null;
-                const on = slug === current.slug;
-                return <img key={slug} src={photo(trade.image)} alt={on ? `${trade.name} at work` : ""} loading={on ? "eager" : "lazy"} className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${on ? "opacity-100" : "opacity-0"}`} />;
-              })}
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent" />
-              <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-slate-800 shadow backdrop-blur"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Verified nearby</span>
-              <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-slate-800 shadow backdrop-blur"><Star className="h-3 w-3 fill-amber-400 text-amber-400" /> 4.8 rated</span>
-            </div>
-            <motion.span aria-hidden animate={reduce ? undefined : { y: [0, -8, 0] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }} className="absolute -right-1 top-1/3 hidden items-center gap-1.5 rounded-full bg-emerald-500 px-3 py-1.5 text-xs font-bold text-white shadow-lg sm:inline-flex"><PhoneCall className="h-3.5 w-3.5" /> Call or WhatsApp</motion.span>
-            <motion.div key={current.slug} initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="absolute -bottom-0 left-0 flex items-center gap-3 rounded-2xl border bg-card px-4 py-3 shadow-xl">
-              <span className="bg-aurora grid h-11 w-11 place-items-center rounded-xl text-white"><CurrentIcon strokeWidth={1.6} className="h-5 w-5" /></span>
-              <span>
-                <span className="block font-display text-base font-extrabold leading-tight">{current.name}</span>
-                <span className="flex items-center gap-1 text-xs text-muted-foreground"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" /> Available near you</span>
-              </span>
-            </motion.div>
+          <div className="flex shrink-0 flex-wrap gap-2.5">
+            <Link href="/pros" className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#f7791e] to-[#dc4f06] px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-orange-600/30 transition hover:-translate-y-0.5"><Crosshair className="h-4 w-4" /> Find near me</Link>
+            <Link href="/post?trade=plumber" className="inline-flex items-center gap-2 rounded-full border bg-card px-5 py-3 text-sm font-bold transition hover:border-foreground"><Wrench className="h-4 w-4" /> I am a pro: list free</Link>
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+        <div className="relative mt-5 lg:max-w-md">
+          <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          <input value={query} onChange={(event) => search(event.target.value)} aria-label="Find a category" placeholder="Find a category: plumber, driver…" enterKeyHint="search" className="w-full rounded-full border border-slate-300 bg-white py-3 pl-11 pr-11 text-base text-slate-900 outline-none placeholder:text-slate-500 focus:ring-2 focus:ring-[#f7791e]" />
+          {query && <button type="button" aria-label="Clear search" onClick={() => search("")} className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-slate-500"><X className="h-4 w-4" /></button>}
+        </div>
+        {list.length === 0 && <p role="status" className="mt-3 rounded-2xl border bg-card p-5 text-sm text-muted-foreground">No category matches that word. <Link href="/pros" className="font-bold text-[#c2500a] underline dark:text-[#ffa45c]">See all local pros</Link></p>}
+
+        {/* search results stay card sized, so one match never stretches across the band */}
+        {needle && list.length > 0 && (
+          <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+            {list.map((trade) => {
+              const Icon = TRADE_ICONS[trade.icon] || Wrench;
+              return (
+                <motion.li key={trade.slug} initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
+                  <Link href={`/pros?trade=${trade.slug}`} className="group relative flex h-48 flex-col justify-end overflow-hidden rounded-2xl p-3 text-white">
+                    <img src={photo(trade.image)} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                    <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+                    <span className={`relative grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br ${trade.color}`}><Icon className="h-4 w-4" strokeWidth={1.9} /></span>
+                    <span className="relative mt-2 block font-display text-base font-extrabold leading-tight">{trade.name}</span>
+                    <span className="relative mt-0.5 block text-[11px] leading-snug text-white/75">{trade.tip}</span>
+                  </Link>
+                </motion.li>
+              );
+            })}
+          </ul>
+        )}
+
+        {/* one strip per trade: a row that opens on desktop, a swipeable row of cards on phones */}
+        <div ref={stage} onScroll={(event) => followSwipe(event.currentTarget)} onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)} className={`no-scrollbar mt-3 ${needle ? "hidden" : "flex"} snap-x snap-mandatory gap-2 overflow-x-auto lg:h-[22rem] lg:snap-none lg:overflow-hidden`}>
           {TRADES.map((trade, index) => {
-            const Ico = TRADE_ICONS[trade.icon] || Wrench;
-            const on = trade.slug === current.slug;
+            const on = index === now;
+            const Icon = TRADE_ICONS[trade.icon] || Wrench;
             return (
-              <motion.div key={trade.slug} initial={reduce ? false : { opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.04 }}>
-                <Link href={`/pros?trade=${trade.slug}`} className={`group relative flex items-center gap-2.5 overflow-hidden rounded-2xl border bg-background p-2 pr-3 text-[13px] font-semibold shadow-sm transition duration-300 hover:-translate-y-1 hover:border-transparent hover:shadow-lg ${on ? "border-transparent shadow-md" : ""}`}>
-                  <span aria-hidden className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${trade.color} transition duration-300 ${on ? "opacity-15" : "opacity-0 group-hover:opacity-15"}`} />
-                  <span className={`relative grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${trade.color} text-white shadow-md transition duration-300 group-hover:rotate-6 group-hover:scale-110`}>
-                    <Ico strokeWidth={1.8} className="h-[18px] w-[18px]" />
+              <motion.div
+                key={trade.slug}
+                initial={reduce ? false : { opacity: 0, y: 40 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: reduce ? 0 : Math.min(index, 8) * 0.05, duration: 0.5 }}
+                onPointerEnter={(event) => { if (event.pointerType === "mouse") setNow(index); }}
+                className={`relative h-72 w-[68%] shrink-0 snap-start overflow-hidden rounded-2xl text-white sm:w-[40%] lg:h-full lg:w-0 lg:shrink lg:basis-0 lg:transition-[flex-grow] lg:duration-700 lg:ease-[cubic-bezier(.76,0,.18,1)] ${on ? "lg:grow-[9]" : "lg:grow"}`}
+              >
+                <img src={photo(trade.image)} alt="" loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full object-cover transition duration-700 ${on ? "scale-105" : "lg:scale-100 lg:brightness-[0.85] lg:saturate-[0.8]"}`} />
+                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+                <Link href={`/pros?trade=${trade.slug}`} onFocus={() => setNow(index)} aria-label={`Find a ${trade.name}`} className="absolute inset-0 flex items-end p-3">
+                  {/* closed strip: icon and the name read upwards */}
+                  <span className={`absolute inset-x-0 bottom-3 hidden flex-col items-center gap-3 transition-opacity duration-300 lg:flex ${on ? "opacity-0" : "opacity-100 delay-300"}`}>
+                    <span className="rotate-180 whitespace-nowrap text-sm font-bold [writing-mode:vertical-rl]">{trade.name}</span>
+                    <span className={`grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br ${trade.color}`}><Icon className="h-4 w-4" strokeWidth={1.9} /></span>
                   </span>
-                  <span className="relative min-w-0 leading-tight">{trade.name}</span>
-                  <ArrowUpRight className="relative ml-auto h-3.5 w-3.5 shrink-0 opacity-0 transition duration-300 group-hover:opacity-70" />
+                  {/* open strip: the details */}
+                  <span className={`flex w-full items-center gap-3 transition duration-500 lg:min-w-[16rem] ${on ? "lg:translate-y-0 lg:opacity-100 lg:delay-200" : "lg:translate-y-6 lg:opacity-0"}`}>
+                    <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${trade.color} shadow-lg`}><Icon className="h-5 w-5" strokeWidth={1.8} /></span>
+                    <span className="min-w-0 flex-1 leading-tight">
+                      <span className="block font-display text-lg font-extrabold lg:text-2xl">{trade.name}</span>
+                      <span className="mt-0.5 line-clamp-2 text-xs text-white/75">{trade.tip}</span>
+                    </span>
+                    <span className="hidden h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-slate-900 sm:grid"><ArrowRight className="h-4 w-4" /></span>
+                  </span>
                 </Link>
+                {/* time left on this trade */}
+                {on && playing && <motion.span aria-hidden initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: HOLD / 1000, ease: "linear" }} className="absolute inset-x-0 top-0 hidden h-1 origin-left bg-[#ff8a34] lg:block" />}
               </motion.div>
             );
           })}
         </div>
+
+        <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground"><PhoneCall className="h-3.5 w-3.5 text-[#25D366]" /> Free for pros to list. Customers call directly.</p>
       </div>
     </section>
   );

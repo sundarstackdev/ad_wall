@@ -1,6 +1,6 @@
 "use client";
 
-import { ReviewDesk, TownWall } from "@/components/customer/auth-wall";
+import { AuthBackdrop } from "@/components/customer/auth-wall";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { WelcomeOverlay } from "@/components/customer/welcome-overlay";
 import Link from "next/link";
@@ -9,7 +9,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Loader2, Lock, LogIn, UserPlus, Mail, Phone, UserRound } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Loader2, Lock, LogIn, UserPlus, Mail, Phone, ShieldCheck, UserRound } from "lucide-react";
 import { toast } from "@/components/shared/feedback";
 import { z } from "zod";
 import { api } from "@/lib/client";
@@ -79,8 +79,9 @@ function AuthForm({
   }
 
   const admin = portal === "admin";
-  const field = "auth-field mt-1.5 h-12 w-full rounded-xl border-2 border-border bg-card px-4 text-[15px] font-medium text-foreground placeholder:text-muted-foreground/70 outline-none transition hover:border-primary/40 focus:border-primary focus:ring-4 focus:ring-primary/15 focus-visible:outline-none";
-  const labelClass = "block text-sm font-bold text-foreground";
+  const field = "auth-field h-[52px] w-full rounded-xl border-2 border-border bg-card px-4 text-[15px] font-medium text-foreground placeholder:text-muted-foreground/70 outline-none transition hover:border-primary/40 focus:border-primary focus:ring-4 focus:ring-primary/15 focus-visible:outline-none";
+  const labelClass = "auth-field-wrap relative block";
+  const legend = "absolute -top-2 left-9 z-10 rounded-full bg-card px-2 text-xs font-bold leading-4 text-foreground";
   const title = mode === "login" ? "Welcome back" : mode === "register" ? "Create your account" : mode === "forgot" ? "Forgot password" : "Choose a new password";
   const subtitle = mode === "login" ? (admin ? "Sign in to manage ads, local pros and reports." : "Sign in to post ads and manage your listings.") : mode === "register" ? "Post your first ad or list your trade in a few minutes." : mode === "forgot" ? "We will email you a link to set a new password." : "Pick a strong password you have not used elsewhere.";
   const delay = (n: number) => ({ animationDelay: `${0.12 + n * 0.07}s` });
@@ -89,34 +90,34 @@ function AuthForm({
   return (
     <>
       <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="relative">
-          <div className="rise-in" style={delay(0)}>
-            <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-foreground">{title}</h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>
+          <div className="rise-in text-center" style={delay(0)}>
+            <h1 className="font-display text-2xl font-extrabold leading-tight tracking-tight text-foreground sm:text-[1.75rem]">{title.split(" ").slice(0, -1).join(" ")} <span className={admin ? "text-emerald-700 dark:text-emerald-400" : "text-[#E8620C]"}>{title.split(" ").slice(-1)}</span></h1>
+            <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
           </div>
 
-          <div className="mt-6 space-y-4">
+          <div className="mt-6 space-y-5">
             <input tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" {...form.register("website" as never)} />
             {mode === "register" && (
-              <label className={`${labelClass} rise-in`} style={delay(1)}>Full name
-                <span className="relative mt-1.5 block"><input className={withIcon} {...form.register("name" as never)} /><UserRound className={iconClass} /></span>
+              <label className={`${labelClass} rise-in`} style={delay(1)}><span className={legend}>Full name</span>
+                <span className="relative block"><input className={withIcon} {...form.register("name" as never)} /><UserRound className={iconClass} /></span>
                 <FieldError message={(form.formState.errors as { name?: { message?: string } }).name?.message} />
               </label>
             )}
             {mode !== "reset" && (
-              <label className={`${labelClass} rise-in`} style={delay(2)}>Email
-                <span className="relative mt-1.5 block"><input type="email" autoComplete="email" className={withIcon} {...form.register("email" as never)} /><Mail className={iconClass} /></span>
+              <label className={`${labelClass} rise-in`} style={delay(2)}><span className={legend}>Email</span>
+                <span className="relative block"><input type="email" autoComplete="email" className={withIcon} {...form.register("email" as never)} /><Mail className={iconClass} /></span>
                 <FieldError message={(form.formState.errors as { email?: { message?: string } }).email?.message} />
               </label>
             )}
             {mode === "register" && (
-              <label className={`${labelClass} rise-in`} style={delay(3)}>Phone <span className="font-normal text-muted-foreground">(optional)</span>
-                <span className="relative mt-1.5 block"><input className={withIcon} placeholder="+91 98765 43210" {...form.register("phone" as never)} /><Phone className={iconClass} /></span>
+              <label className={`${labelClass} rise-in`} style={delay(3)}><span className={legend}>Phone <span className="font-normal text-muted-foreground">(optional)</span></span>
+                <span className="relative block"><input className={withIcon} placeholder="+91 98765 43210" {...form.register("phone" as never)} /><Phone className={iconClass} /></span>
                 <FieldError message={(form.formState.errors as { phone?: { message?: string } }).phone?.message} />
               </label>
             )}
             {mode !== "forgot" && (
-              <label className={`${labelClass} rise-in`} style={delay(4)}>{mode === "reset" ? "New password" : "Password"}
-                <span className="relative mt-1.5 block">
+              <label className={`${labelClass} rise-in`} style={delay(4)}><span className={legend}>{mode === "reset" ? "New password" : "Password"}</span>
+                <span className="relative block">
                   <input type={show ? "text" : "password"} autoComplete={mode === "login" ? "current-password" : "new-password"} className={`${withIcon} pr-11`} {...form.register("password" as never)} />
                   <Lock className={iconClass} />
                   <button type="button" aria-label={show ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition hover:text-primary" onClick={() => setShow((value) => !value)}>
@@ -135,8 +136,8 @@ function AuthForm({
               </div>
             )}
             {(mode === "register" || mode === "reset") && (
-              <label className={`${labelClass} rise-in`} style={delay(5)}>Confirm password
-                <span className="relative mt-1.5 block"><input type={show ? "text" : "password"} className={withIcon} {...form.register("confirmPassword" as never)} /><Lock className={iconClass} /></span>
+              <label className={`${labelClass} rise-in`} style={delay(5)}><span className={legend}>Confirm password</span>
+                <span className="relative block"><input type={show ? "text" : "password"} className={withIcon} {...form.register("confirmPassword" as never)} /><Lock className={iconClass} /></span>
                 <FieldError message={(form.formState.errors as { confirmPassword?: { message?: string } }).confirmPassword?.message} />
               </label>
             )}
@@ -153,10 +154,10 @@ function AuthForm({
               </label>
             )}
             <FieldError message={(form.formState.errors as { acceptTerms?: { message?: string } }).acceptTerms?.message} />
-            <motion.button whileTap={{ scale: 0.97 }} disabled={pending} className={`btn-shine rise-in group relative flex w-full items-center justify-center gap-2 ${admin ? "bg-emerald-700 hover:bg-emerald-800" : "bg-[#E8620C] hover:bg-[#cf5608]"} rounded-xl py-3.5 text-base font-extrabold text-white shadow-lg disabled:opacity-70`} style={delay(6)}>
-              {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+            <motion.button whileTap={{ scale: 0.97 }} disabled={pending} className={`btn-shine rise-in group relative flex w-full items-center justify-center gap-2 ${admin ? "bg-gradient-to-r from-emerald-600 to-emerald-800 shadow-emerald-700/30" : "bg-gradient-to-r from-[#f7791e] to-[#dc4f06] shadow-orange-600/30"} rounded-xl py-3.5 text-base font-extrabold text-white shadow-lg transition hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-70`} style={delay(6)}>
+              {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : admin ? <ShieldCheck className="h-5 w-5" /> : mode === "register" ? <UserPlus className="h-5 w-5" /> : <LogIn className="h-5 w-5" />}
               {pending ? "Please wait…" : mode === "login" ? "Sign in" : mode === "register" ? "Create account" : mode === "forgot" ? "Send reset link" : "Update password"}
-              {!pending && <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />}
+              
             </motion.button>
             <div className="rise-in flex flex-wrap items-center justify-between gap-2 text-sm" style={delay(7)}>
               {portal === "customer" && mode === "login" && <span className="text-muted-foreground">New here? <button type="button" className="font-bold text-primary underline-offset-4 hover:underline" onClick={() => onSwitch?.("register")}>Create an account</button></span>}
@@ -186,50 +187,49 @@ export function AuthPanel(props: { mode: "login" | "register" | "forgot" | "rese
   }
 
   return (
-    <div className="grid min-h-screen bg-background lg:grid-cols-[1.15fr_1fr]">
-      <aside className={`sticky top-0 hidden h-screen overflow-y-auto overflow-x-hidden lg:block ${admin ? "desk-mat" : "town-wall"}`}>
-        {admin ? <ReviewDesk /> : <TownWall />}
-      </aside>
+    <div className="relative flex min-h-screen items-center justify-center px-4 pb-10 pt-32 sm:py-20">
+      <AuthBackdrop admin={admin} />
+      <Link href="/" className="absolute left-4 top-4 z-20 inline-flex items-center gap-2 rounded-full border border-white/30 bg-black/35 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-black/55 sm:left-6 sm:top-6"><ArrowLeft className="h-4 w-4" /> Back to site</Link>
 
-      <main className="flex min-w-0 flex-col">
-        {/* phones get a short strip of the same wall above the form */}
-        <div className={`px-5 pb-5 pt-4 lg:hidden ${admin ? "desk-mat" : "town-wall"}`}>
-          <p className="font-display text-xl font-extrabold leading-snug text-white">{admin ? "Keep the town\u2019s wall clean." : "Put your ad up. Find a pair of hands nearby."}</p>
-        </div>
-        <div className="flex items-center justify-between gap-3 px-5 pt-4 sm:px-10">
-          <Link href={admin ? "/admin/login" : "/"} aria-label="Town Port"><BrandLogo priority className="h-11 sm:h-12" /></Link>
-          {admin ? (
-            <span className="rounded-md bg-emerald-700 px-3 py-1.5 text-sm font-bold text-white">Admin</span>
-          ) : (
-            <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-bold text-muted-foreground transition hover:text-primary"><ArrowLeft className="h-4 w-4" /> Back to site</Link>
-          )}
-        </div>
+      <motion.main
+        initial={{ opacity: 0, y: 40, scale: 0.94 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ type: "spring", stiffness: 180, damping: 22 }}
+        className="relative z-10 w-full max-w-md"
+      >
+        {/* a light that travels round the edge of the glass */}
+        <span aria-hidden className={`auth-edge ${admin ? "auth-edge-admin" : ""}`} />
+        <motion.div initial={{ opacity: 0, y: -18, scale: 0.8 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 260, damping: 17, delay: 0.25 }} className="absolute inset-x-0 -top-10 z-10 flex justify-center">
+          <Link href={admin ? "/admin/login" : "/"} aria-label="Town Port" className="rounded-2xl bg-white px-5 py-2.5 shadow-lg"><BrandLogo priority className="h-12" /></Link>
+        </motion.div>
+        <div className="relative rounded-[1.75rem] bg-card/90 px-5 pb-7 pt-14 shadow-[0_40px_90px_-24px_rgba(0,0,0,0.7)] backdrop-blur-md sm:px-9">
 
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-5 py-6 sm:px-6 lg:justify-center lg:py-8">
-          {tabbed && (
-            <div role="tablist" aria-label="Sign in or register" className="mb-7 grid grid-cols-2 border-b-2">
-              {([["login", "Sign in", LogIn], ["register", "Create account", UserPlus]] as const).map(([key, label, Icon]) => (
-                <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => switchTo(key)} className={`relative flex items-center justify-center gap-1.5 pb-3 text-sm font-bold transition-colors ${tab === key ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}>
-                  <Icon className="h-4 w-4" /> {label}
-                  {tab === key && <motion.span layoutId="auth-tab-line" className="absolute inset-x-0 -bottom-0.5 h-1 bg-primary" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
-                </button>
-              ))}
-            </div>
-          )}
-          <AnimatePresence mode="wait" initial={false} custom={dir}>
-            <motion.div
-              key={active}
-              custom={dir}
-              initial={{ opacity: 0, x: dir * 30 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: dir * -30 }}
-              transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
-            >
-              <AuthForm {...props} mode={active} onSwitch={switchTo} />
-            </motion.div>
-          </AnimatePresence>
+        {admin && <p className="mb-2 flex justify-center"><span className="rounded-md bg-emerald-700 px-2.5 py-1 text-xs font-bold text-white">Admin panel</span></p>}
+
+        {tabbed && (
+          <div role="tablist" aria-label="Sign in or register" className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
+            {([["login", "Sign in"], ["register", "Register"]] as const).map(([key, label]) => (
+              <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => switchTo(key)} className={`relative rounded-lg py-2.5 text-sm font-bold transition-colors ${tab === key ? "text-white" : "text-muted-foreground hover:text-foreground"}`}>
+                {tab === key && <motion.span layoutId="auth-tab-pill" className="absolute inset-0 rounded-lg bg-[#23399a] shadow-md" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
+                <span className="relative z-10">{label}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        <AnimatePresence mode="wait" initial={false} custom={dir}>
+          <motion.div
+            key={active}
+            custom={dir}
+            initial={{ opacity: 0, x: dir * 30 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: dir * -30 }}
+            transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+          >
+            <AuthForm {...props} mode={active} onSwitch={switchTo} />
+          </motion.div>
+        </AnimatePresence>
         </div>
-      </main>
+      </motion.main>
     </div>
   );
 }

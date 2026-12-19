@@ -38,8 +38,8 @@ export function HomeHero({ categories, subsByCategory, ads = [] }: { categories:
     <section className="relative isolate overflow-hidden">
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="grid-bg absolute inset-0 opacity-70" />
-        <div className="absolute -left-24 -top-24 h-72 w-72 animate-drift rounded-full bg-pink-400/30 blur-3xl sm:h-96 sm:w-96" />
-        <div className="absolute -right-16 top-10 h-64 w-64 animate-drift rounded-full bg-rose-300/30 blur-3xl [animation-delay:-5s] sm:h-80 sm:w-80" />
+        <div className="absolute -left-24 -top-24 h-72 w-72 animate-drift rounded-full bg-blue-400/25 blur-3xl sm:h-96 sm:w-96" />
+        <div className="absolute -right-16 top-10 h-64 w-64 animate-drift rounded-full bg-orange-300/30 blur-3xl [animation-delay:-5s] sm:h-80 sm:w-80" />
         <div className="absolute bottom-0 left-1/3 h-56 w-56 animate-drift rounded-full bg-orange-300/25 blur-3xl [animation-delay:-9s]" />
       </div>
 
@@ -96,12 +96,12 @@ export function HomeHero({ categories, subsByCategory, ads = [] }: { categories:
             className="relative mt-7 max-w-2xl"
           >
             {/* soft pulsing glow + a slowly turning colour ring around the card */}
-            <div aria-hidden className="pointer-events-none absolute -inset-3 -z-10 animate-pulse rounded-[2rem] bg-gradient-to-r from-pink-400/40 via-blue-400/30 to-orange-300/40 blur-2xl [animation-duration:4s]" />
-            <div className="relative overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-pink-300 via-blue-300 to-orange-200 p-[1.5px] shadow-[0_26px_70px_-26px_hsl(var(--primary)/0.5)]">
+            <div aria-hidden className="pointer-events-none absolute -inset-3 -z-10 animate-pulse rounded-[2rem] bg-gradient-to-r from-blue-400/35 via-blue-300/20 to-orange-300/40 blur-2xl [animation-duration:4s]" />
+            <div className="relative overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-blue-300 via-blue-200 to-orange-200 p-[1.5px] shadow-[0_26px_70px_-26px_hsl(var(--primary)/0.5)]">
               <form onSubmit={submit} className="relative rounded-[1.5rem] bg-card/95 p-3 backdrop-blur-xl sm:p-4">
                 <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
                   <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary">
-                    <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-pink-500 opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-pink-500" /></span>
+                    <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-500 opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-orange-500" /></span>
                     What are you looking for?
                   </p>
                   <span className="hidden items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary sm:inline-flex"><Sparkles className="h-3 w-3" /> Free to use</span>
@@ -177,8 +177,6 @@ export function HomeHero({ categories, subsByCategory, ads = [] }: { categories:
         {showcase.length > 0 ? (
           <div className="relative min-w-0">
             <Billboard ads={showcase} />
-            <motion.span aria-hidden animate={reduce ? undefined : { y: [0, -9, 0] }} transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }} className="absolute -left-3 top-8 hidden items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-slate-800 shadow-xl sm:inline-flex"><span className="h-2 w-2 animate-pulse rounded-full bg-pink-500" /> Fresh today</motion.span>
-            <motion.span aria-hidden animate={reduce ? undefined : { y: [0, 9, 0] }} transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }} className="absolute -bottom-3 right-6 hidden items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-slate-800 shadow-xl sm:inline-flex"><Zap className="h-3.5 w-3.5 text-orange-500" /> Contact sellers directly</motion.span>
           </div>
         ) : (
         <div aria-hidden className="relative mx-auto hidden h-[26rem] w-full max-w-md lg:block">

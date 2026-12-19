@@ -37,7 +37,7 @@ export function SubChips({ base, subs, active = "", total }: { base: string; sub
         <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
       </span>
       <span className="relative min-w-0 leading-tight">
-        <span className="block truncate text-[13px] font-bold">{name}</span>
+        <span className="block break-words text-[13px] font-bold">{name}</span>
         <span className={`block truncate text-[11px] font-medium ${on ? "text-primary-foreground/80" : count ? look.text : "text-muted-foreground"}`}>{count ? `${count} ad${count === 1 ? "" : "s"}` : "No ads yet"}</span>
       </span>
     </Link>

@@ -236,20 +236,10 @@ input.bg-transparent:focus-visible { outline: none !important; box-shadow: none 
 .badge-pulse { animation: badgePulse 2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .kenburns, .progress-fill, .badge-pulse { animation: none !important; } }
 
-/* Sign-in screens: a painted brick wall for visitors, a cutting mat for admins. */
-.town-wall {
-  background-color: #23399a;
-  background-image:
-    radial-gradient(120% 90% at 15% 0%, rgba(255,255,255,.14), transparent 60%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='48'%3E%3Cpath d='M0 .5h96M0 24.5h96M24.5 0v24M72.5 24v24' fill='none' stroke='%23ffffff' stroke-opacity='.09'/%3E%3C/svg%3E");
-}
-.desk-mat {
-  background-color: #0f3b36;
-  background-image:
-    linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
+/* Sign-in screens: the columns of notices behind the card drift slowly (transform only). */
+@keyframes authDrift { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+.auth-drift { animation: authDrift 60s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .auth-drift { animation: none; } }
 /* browser autofill keeps the field's own colours */
 .auth-field:-webkit-autofill,
 .auth-field:-webkit-autofill:hover,
@@ -261,3 +251,45 @@ input.bg-transparent:focus-visible { outline: none !important; box-shadow: none 
 }
 
 @keyframes loadbar { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+
+/* Sign-in card: a soft light travels round its edge (only the gradient rotates; the mask keeps it to a 2px rim). */
+@keyframes authSpin { to { transform: rotate(360deg); } }
+.auth-edge { position: absolute; inset: -2px; overflow: hidden; border-radius: calc(1.75rem + 2px); padding: 2px; background: rgba(255,255,255,.35); pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
+.auth-edge::before { content: ""; position: absolute; inset: -30%; background: conic-gradient(transparent 0 55%, #ffb066 70%, #ff7a1a 75%, transparent 82%, transparent 90%, #7aa2ff 96%, transparent); animation: authSpin 7s linear infinite; }
+.auth-edge-admin::before { background: conic-gradient(transparent 0 55%, #6ee7b7 70%, #10b981 75%, transparent 82%, transparent 90%, #99f6e4 96%, transparent); }
+/* the field in use: its label lights up */
+.auth-field-wrap:focus-within > span:first-child { color: hsl(var(--primary)); }
+@media (prefers-reduced-motion: reduce) { .auth-edge::before { animation: none; } }
+
+/* home page backdrop: the logo's blue and orange, pooling down the page */
+.home-wash {
+  background-image:
+    radial-gradient(60rem 36rem at 0% 6%, rgb(59 130 246 / 0.22), transparent 70%),
+    radial-gradient(52rem 34rem at 100% 14%, rgb(249 115 22 / 0.2), transparent 70%),
+    radial-gradient(56rem 40rem at 0% 40%, rgb(249 115 22 / 0.14), transparent 70%),
+    radial-gradient(60rem 42rem at 100% 56%, rgb(99 102 241 / 0.2), transparent 70%),
+    radial-gradient(56rem 40rem at 10% 82%, rgb(59 130 246 / 0.18), transparent 70%),
+    linear-gradient(180deg, rgb(219 234 254 / 0.55), rgb(255 237 213 / 0.45) 45%, rgb(224 231 255 / 0.55));
+}
+.dark .home-wash { background-image: radial-gradient(60rem 36rem at 0% 6%, rgb(59 130 246 / 0.14), transparent 70%), radial-gradient(52rem 34rem at 100% 30%, rgb(249 115 22 / 0.1), transparent 70%); }
+
+/* the feature panels on the home page: white running into ash grey */
+.brand-band {
+  background-color: #eceef1;
+  background-image:
+    radial-gradient(40rem 24rem at 100% 0%, rgb(255 255 255 / 0.9), transparent 70%),
+    linear-gradient(135deg, #ffffff 0%, #eef0f3 45%, #d5dae2 100%);
+}
+.brand-band-flip { background-image: linear-gradient(160deg, #ffffff 0%, #eef0f3 50%, #d5dae2 100%); }
+.dark .brand-band { background-color: #171b24; background-image: linear-gradient(135deg, #222734 0%, #181c26 55%, #12151d 100%); }
+/* the home spotlight: drifting light (transform only, so it stays cheap on small phones) */
+.spot-edge { inset: 0; border-radius: 2rem; z-index: 1; background: rgba(148,163,184,.3); }
+.spot-edge::before { background: conic-gradient(transparent 0 60%, #f7791e 74%, #94a3b8 79%, transparent 86%); }
+.spot-glow { position: absolute; z-index: -1; width: 26rem; height: 26rem; border-radius: 9999px; pointer-events: none; }
+.dark .spot-glow { opacity: .12; }
+.spot-glow-warm { right: -11rem; bottom: -12rem; background: radial-gradient(closest-side, rgb(255 255 255 / .95), transparent); animation: spotWarm 9s ease-in-out infinite alternate; }
+.spot-glow-cool { left: -12rem; top: 40%; background: radial-gradient(closest-side, rgb(148 163 184 / .45), transparent); animation: spotCool 11s ease-in-out infinite alternate; }
+@keyframes spotWarm { to { transform: translate(-13rem, -5rem) scale(1.15); } }
+@keyframes spotCool { to { transform: translate(14rem, 6rem) scale(.9); } }
+@media (prefers-reduced-motion: reduce) { .spot-glow { animation: none; } }
