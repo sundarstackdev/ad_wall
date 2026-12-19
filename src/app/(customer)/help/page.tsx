@@ -1,28 +1,28 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/customer/page-hero";
-import { FaqList } from "@/components/customer/faq-list";
+import { Closing, InfoHero } from "@/components/customer/info-blocks";
+import { HelpCenter } from "@/components/customer/help-center";
+import { FAQ_GROUPS, PHOTO } from "@/components/customer/info-content";
 import { loadContent } from "@/lib/services/listings";
 
 export const metadata: Metadata = { title: "Help", alternates: { canonical: "/help" } };
 
-const fallback = [
-  { question: "How do I post an ad?", answer: "Create an account, verify your email, then use Post a free ad. New ads wait for review when moderation is on." },
-  { question: "Why can't I see the seller's email?", answer: "Messages are relayed. You write from the listing, and the seller receives it without their address appearing on the page." },
-  { question: "A customer cannot open the admin panel. Is that expected?", answer: "Yes. Customer accounts are rejected at admin login and no admin session is created." },
-];
+// Questions the database was first filled with: covered, or meant for testing rather than visitors.
+const SEEDED = ["How do I post an ad?", "Can a customer sign in to the admin panel?", "Can an admin use the customer site?"];
 
 export default async function HelpPage() {
-  let items = fallback;
+  let extra: { question: string; answer: string }[] = [];
   try {
     const content = await loadContent("help");
-    if (content.faqs.length) items = content.faqs.map((item) => ({ question: item.question, answer: item.answer }));
+    const known = new Set([...SEEDED, ...FAQ_GROUPS.flatMap((group) => group.items.map((item) => item.question))]);
+    extra = content.faqs.filter((item) => !known.has(item.question)).map((item) => ({ question: item.question, answer: item.answer }));
   } catch {
-    items = fallback;
+    extra = [];
   }
   return (
     <div>
-      <PageHero eyebrow="Support" title="Help / FAQ" subtitle="Quick answers to the most common questions." crumbs={[{ label: "Home", href: "/" }, { label: "Help" }]} />
-      <div className="mx-auto max-w-3xl px-4 pb-12"><FaqList items={items} /></div>
+      <InfoHero title="Help / FAQ" subtitle="Answers about accounts, posting, buying, Local Pros and staying safe. Search, or pick a topic." photo={PHOTO.speech} crumb="Help" />
+      <HelpCenter extra={extra} />
+      <Closing cta={{ title: "Still stuck?", text: "Write to us and tell us what you were trying to do.", href: "/contact", label: "Contact us" }} />
     </div>
   );
 }

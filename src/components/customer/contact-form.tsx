@@ -9,14 +9,15 @@ export function ContactForm() {
   return (
     <form className="space-y-3" onSubmit={async (event) => {
       event.preventDefault();
+      const form = event.currentTarget; // React clears currentTarget once we await
       setPending(true);
-      const data = new FormData(event.currentTarget);
+      const data = new FormData(form);
       const result = await api("/api/contact", { method: "POST", body: JSON.stringify({ name: data.get("name"), email: data.get("email"), message: data.get("message"), website: data.get("website") }) });
       setPending(false);
       if (!result.success) toast.error(result.message);
       else {
         toast.success(result.message);
-        event.currentTarget.reset();
+        form.reset();
       }
     }}>
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" />

@@ -222,7 +222,6 @@ export function Footer({ siteName }: { siteName: string }) {
             <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
             <Link href="/contact" className="hover:text-foreground">Contact</Link>
             <Link href="/terms" className="hover:text-foreground">Terms of use</Link>
-            <Link href="/post" className="hover:text-foreground">Post an ad</Link>
           </div>
         </div>
         <div>
