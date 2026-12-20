@@ -12,7 +12,7 @@ const photo = (url: string) => `${url}?auto=format&fit=crop&w=700&h=800&q=65`;
 
 /**
  * Local Pros band on the home page: a strip of photographs, one per trade. The active one opens wide;
- * it moves along by itself and stops while the visitor is pointing at it.
+ * it moves along by itself and stops while the visitor is pointing at or touching it.
  */
 export function LocalProsSection() {
   const reduce = useReducedMotion();
@@ -26,8 +26,10 @@ export function LocalProsSection() {
   const needle = query.trim().toLowerCase();
   const list = needle ? TRADES.filter((trade) => `${trade.name} ${trade.tip}`.toLowerCase().includes(needle)) : TRADES;
   const current = needle ? list[0] || TRADES[0] : TRADES[now];
-  // it only advances by itself on wide screens; on phones the visitor swipes and the headline follows
-  const playing = wide && visible && !held && !reduce && !query;
+  // on phones the row scrolls along with the headline, and a swipe takes over
+  const playing = visible && !held && !reduce && !query;
+  // true while the row is scrolling by itself, so those scroll events don't pull the headline back
+  const auto = useRef(false);
   const search = (value: string) => {
     setQuery(value);
     setNow(0);
@@ -43,7 +45,7 @@ export function LocalProsSection() {
   }, []);
 
   const followSwipe = (row: HTMLDivElement) => {
-    if (wide) return;
+    if (wide || auto.current) return;
     const cards = row.children as HTMLCollectionOf<HTMLElement>;
     const step = cards[1].offsetLeft - cards[0].offsetLeft;
     const atEnd = row.scrollLeft >= row.scrollWidth - row.clientWidth - 2;
@@ -52,9 +54,19 @@ export function LocalProsSection() {
 
   useEffect(() => {
     if (!playing) return;
-    const timer = setTimeout(() => setNow((value) => (value + 1) % TRADES.length), HOLD);
+    const timer = setTimeout(() => {
+      const next = (now + 1) % TRADES.length;
+      const row = stage.current;
+      if (!wide && row) {
+        const cards = row.children as HTMLCollectionOf<HTMLElement>;
+        auto.current = true;
+        // scrolls the row only, never the page
+        row.scrollTo({ left: cards[next].offsetLeft - cards[0].offsetLeft, behavior: "smooth" });
+      }
+      setNow(next);
+    }, HOLD);
     return () => clearTimeout(timer);
-  }, [playing, now]);
+  }, [playing, now, wide]);
 
   return (
     <section className="mx-auto mt-10 px-3 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
@@ -105,7 +117,7 @@ export function LocalProsSection() {
         )}
 
         {/* one strip per trade: a row that opens on desktop, a swipeable row of cards on phones */}
-        <div ref={stage} onScroll={(event) => followSwipe(event.currentTarget)} onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)} className={`no-scrollbar mt-3 ${needle ? "hidden" : "flex"} snap-x snap-mandatory gap-2 overflow-x-auto lg:h-[22rem] lg:snap-none lg:overflow-hidden`}>
+        <div ref={stage} onScroll={(event) => followSwipe(event.currentTarget)} onPointerDown={() => { auto.current = false; }} onTouchStart={() => { auto.current = false; }} onWheel={() => { auto.current = false; }} onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)} className={`no-scrollbar mt-3 ${needle ? "hidden" : "flex"} snap-x snap-mandatory gap-2 overflow-x-auto lg:h-[22rem] lg:snap-none lg:overflow-hidden`}>
           {TRADES.map((trade, index) => {
             const on = index === now;
             const Icon = TRADE_ICONS[trade.icon] || Wrench;
@@ -138,7 +150,7 @@ export function LocalProsSection() {
                   </span>
                 </Link>
                 {/* time left on this trade */}
-                {on && playing && <motion.span aria-hidden initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: HOLD / 1000, ease: "linear" }} className="absolute inset-x-0 top-0 hidden h-1 origin-left bg-[#ff8a34] lg:block" />}
+                {on && playing && <motion.span aria-hidden initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: HOLD / 1000, ease: "linear" }} className="absolute inset-x-0 top-0 h-1 origin-left bg-[#ff8a34]" />}
               </motion.div>
             );
           })}

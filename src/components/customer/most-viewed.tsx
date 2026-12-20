@@ -68,15 +68,16 @@ export function MostViewed({ ads }: { ads: PublicAd[] }) {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-bold leading-snug">{ad.title}</span>
-                      {/* price, place and the view bar share one line so each row stays short */}
-                      <span className="mt-1 flex items-center gap-x-3 text-xs text-muted-foreground">
+                      {/* from sm up, price, place and the view bar share one line; on phones the bar gets its own */}
+                      <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground sm:flex-nowrap">
                         <span className="shrink-0 font-semibold text-primary">{price(ad)}</span>
                         {place(ad) && <span className="hidden shrink-0 items-center gap-1 sm:inline-flex"><MapPin className="h-3 w-3" /> {place(ad)}</span>}
                         {/* the track is what gets watched: a fill scaled to nothing has no area to scroll into view */}
-                        <motion.span initial={reduce ? false : "empty"} whileInView="full" viewport={{ once: true }} className="h-1.5 min-w-6 flex-1 overflow-hidden rounded-full bg-muted">
+                        <motion.span initial={reduce ? false : "empty"} whileInView="full" viewport={{ once: true }} className="order-last h-2 basis-[calc(100%-3.25rem)] overflow-hidden rounded-full bg-slate-200 dark:bg-white/15 sm:order-none sm:h-1.5 sm:min-w-6 sm:flex-1 sm:basis-0">
                           <motion.span variants={{ empty: { scaleX: 0 }, full: { scaleX: 1 } }} transition={{ duration: 0.9, delay: index * 0.08, ease: [0.2, 0.8, 0.2, 1] }} style={{ width: `${Math.max(4, ((ad.views || 0) / top) * 100)}%` }} className="block h-full origin-left rounded-full bg-gradient-to-r from-primary to-[#f7791e]" />
                         </motion.span>
-                        <span className="inline-flex w-11 shrink-0 items-center justify-end gap-1 font-semibold tabular-nums"><Eye className="h-3 w-3" /> {ad.views || 0}</span>
+                        <span className="order-last w-10 shrink-0 text-right font-bold tabular-nums text-foreground sm:hidden">{Math.round(((ad.views || 0) / top) * 100)}%</span>
+                        <span className="ml-auto inline-flex w-11 shrink-0 items-center justify-end gap-1 font-semibold tabular-nums sm:ml-0"><Eye className="h-3 w-3" /> {ad.views || 0}</span>
                       </span>
                     </span>
                   </Link>
