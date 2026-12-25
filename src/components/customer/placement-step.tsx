@@ -88,7 +88,7 @@ export function PlacementStep({ masters, value, onChange, quote }: { masters: Ad
           {!masters.places.some((place) => place.kind === "billboard") && (
             <div className="flex items-start gap-3 rounded-2xl border border-dashed p-4 opacity-70">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground"><Megaphone className="h-5 w-5" /></span>
-              <span><span className="block font-semibold">Billboard <span className="ml-1 rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold uppercase text-white">Coming soon</span></span><span className="block text-xs text-muted-foreground">Large billboards at premium locations.</span></span>
+              <span><span className="block font-semibold">Billboard <span className="ml-1 rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold text-white">Coming soon</span></span><span className="block text-xs text-muted-foreground">Large billboards at premium locations.</span></span>
             </div>
           )}
         </div>
@@ -169,7 +169,7 @@ export function PlacementStep({ masters, value, onChange, quote }: { masters: Ad
 export function QuoteCard({ quote, compact = false }: { quote: Quote | null; compact?: boolean }) {
   return (
     <div className={`rounded-2xl border bg-muted/40 ${compact ? "p-3" : "p-4"}`}>
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Your cost</p>
+      <p className="text-xs font-semibold text-muted-foreground">Your cost</p>
       <AnimatePresence mode="wait" initial={false}>
         {!quote ? (
           <p key="none" className="mt-2 text-sm text-muted-foreground">Loading prices…</p>

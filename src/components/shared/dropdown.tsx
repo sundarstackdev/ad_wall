@@ -192,7 +192,7 @@ export function Dropdown({ value, defaultValue, onChange, children, className = 
           bare
             ? "bg-transparent py-2 pl-2 pr-1 text-sm font-medium"
             : site
-              ? `min-h-[46px] rounded-xl border bg-card/80 px-3.5 py-2.5 text-sm shadow-sm backdrop-blur ${open ? "border-primary shadow-[0_0_0_4px_hsl(var(--primary)/0.15),0_8px_24px_-10px_hsl(var(--primary)/0.5)]" : "border-border hover:border-primary/50 hover:shadow-md focus-visible:border-primary"}`
+              ? `min-h-[42px] rounded-lg border bg-card px-3 py-2 text-sm ${open ? "border-primary ring-2 ring-primary/20" : "border-border hover:border-foreground/30 focus-visible:border-primary"}`
               : `h-9 rounded-lg border bg-surface px-3 text-[13.5px] text-inkstone ${open ? "border-harbor-600 shadow-[0_0_0_3px_rgba(79,70,229,0.18)]" : "border-harbor-200 hover:border-harbor-300 focus-visible:border-harbor-600"}`
         } disabled:cursor-not-allowed disabled:opacity-60 ${buttonClassName}`}
       >
@@ -215,7 +215,7 @@ export function Dropdown({ value, defaultValue, onChange, children, className = 
                   style={{ position: "fixed", left: box.left, top: box.top, bottom: box.bottom, width: box.width, maxHeight: box.maxH }}
                   className={`z-[70] flex flex-col overflow-hidden ${
                     site
-                      ? `border border-primary/25 bg-card/95 backdrop-blur-2xl shadow-[0_28px_70px_-18px_hsl(var(--primary)/0.55)] ${sheet ? "rounded-t-3xl pb-[env(safe-area-inset-bottom)]" : "rounded-2xl"}`
+                      ? `border bg-card shadow-lg ${sheet ? "rounded-t-2xl pb-[env(safe-area-inset-bottom)]" : "rounded-lg"}`
                       : "rounded-xl border border-harbor-200 bg-surface shadow-[0_18px_40px_-14px_rgba(30,27,75,0.45)]"
                   }`}
                 >
@@ -236,7 +236,7 @@ export function Dropdown({ value, defaultValue, onChange, children, className = 
                         onKeyDown={(event) => onKey(event, true)}
                         placeholder={searchPlaceholder}
                         autoComplete="off"
-                        className={site ? "h-10 w-full rounded-xl border bg-background pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:border-primary" : "h-9 w-full rounded-lg border border-harbor-200 bg-surface pl-9 pr-3 text-[13.5px] text-inkstone outline-none placeholder:text-inkmute focus:border-harbor-600"}
+                        className={site ? "h-10 w-full rounded-lg border bg-background pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:border-primary" : "h-9 w-full rounded-lg border border-harbor-200 bg-surface pl-9 pr-3 text-[13.5px] text-inkstone outline-none placeholder:text-inkmute focus:border-harbor-600"}
                       />
                     </div>
                   )}
@@ -255,7 +255,7 @@ export function Dropdown({ value, defaultValue, onChange, children, className = 
                           onMouseEnter={() => setActive(index)}
                           onMouseDown={(event) => event.preventDefault()}
                           onClick={() => choose(option)}
-                          className={`flex cursor-pointer items-center justify-between gap-2 transition-colors ${site ? "rounded-xl px-3.5 py-2.5 text-sm" : "rounded-lg px-3 py-2 text-[13px]"} ${tone}`}
+                          className={`flex cursor-pointer items-center justify-between gap-2 transition-colors ${site ? "rounded-md px-3 py-2 text-sm" : "rounded-lg px-3 py-2 text-[13px]"} ${tone}`}
                         >
                           <span className={`flex min-w-0 flex-1 items-center gap-2.5 ${site ? "" : "truncate"}`}>{option.icon}<span className="min-w-0 truncate whitespace-nowrap">{option.label}</span></span>
                           {option.meta !== undefined && option.meta !== null && <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground">{option.meta}</span>}

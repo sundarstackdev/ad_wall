@@ -58,52 +58,25 @@ body {
 }
 
 /* Customer site: soft animated colour wash behind everything */
-.site-bg {
-  background:
-    radial-gradient(60rem 36rem at 8% -6%, hsl(var(--primary) / 0.12), transparent 60%),
-    radial-gradient(50rem 30rem at 100% 4%, rgb(249 115 22 / 0.08), transparent 55%),
-    hsl(var(--background));
-}
+.site-bg { background: hsl(var(--background)); }
 
-.text-gradient {
-  background-image: linear-gradient(100deg, hsl(var(--primary)), hsl(var(--grad-b)) 45%, #f97316 80%, hsl(var(--primary)));
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: gradientShift 8s ease infinite;
-}
+/* plain brand colour: no gradient or movement in text */
+.text-gradient { color: hsl(var(--primary)); }
 
 /* Headline word: a mild blue, pink and orange blend that slowly drifts */
-.text-gradient-hero {
-  background-image: linear-gradient(100deg, #2748c0 0%, #6d4adf 30%, #e0489a 65%, #f97316 100%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: gradientShift 6s ease-in-out infinite;
-  filter: drop-shadow(0 6px 14px rgba(224, 72, 154, 0.22));
-}
+.text-gradient-hero { color: #d9560b; }
 
-.bg-aurora {
-  background-image: linear-gradient(120deg, #1b2a74, #2748c0 40%, #3b7bf0 75%, #1b2a74);
-  background-size: 240% 240%;
-  animation: gradientShift 12s ease infinite;
-}
+.bg-aurora { background-color: #23399a; }
 
 /* Warm accent used on key calls to action */
-.bg-sunrise {
-  background-image: linear-gradient(120deg, #f97316, #fb923c 50%, #f59e0b);
-  background-size: 200% 200%;
-  animation: gradientShift 9s ease infinite;
-}
+.bg-sunrise { background-color: #e8620c; }
 
 .glass { background: hsl(var(--card) / 0.72); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
 /* sticky header: near-solid so scrolled content never shows through */
 header.glass { background: hsl(var(--card) / 0.97); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 6px 20px -14px hsl(var(--primary) / 0.35); }
 
 .lift { transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease; }
-.lift:hover { transform: translateY(-6px); box-shadow: 0 22px 50px -22px hsl(var(--primary) / 0.45); }
+.lift:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.3); }
 
 .btn-shine { position: relative; overflow: hidden; isolation: isolate; }
 .btn-shine::after { content: none; }
@@ -192,16 +165,9 @@ header.glass { background: hsl(var(--card) / 0.97); backdrop-filter: blur(20px);
 
 /* Animated gradient border */
 .neon-border:not(.sticky):not(.absolute):not(.fixed) { position: relative; }
-.neon-border::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
-  background: linear-gradient(120deg, #2748c0, #38bdf8, #f97316, #2748c0); background-size: 300% 300%;
-  animation: gradientShift 7s linear infinite;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: .7;
-}
+.neon-border::after { content: none; }
 
-.glow-text { text-shadow: 0 0 32px hsl(var(--primary) / 0.45); }
+.glow-text { text-shadow: none; }
 
 .ticker-mask { -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
 .ticker-track { animation: marquee 40s linear infinite; width: max-content; }
@@ -233,7 +199,7 @@ input.bg-transparent:focus-visible { outline: none !important; box-shadow: none 
 @keyframes progressFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .progress-fill { transform-origin: 0 50%; animation: progressFill var(--dur, 5500ms) linear both; }
 @keyframes badgePulse { 0%,100% { box-shadow: 0 0 0 0 rgba(251,146,60,.55); } 50% { box-shadow: 0 0 0 7px rgba(251,146,60,0); } }
-.badge-pulse { animation: badgePulse 2s ease-in-out infinite; }
+.badge-pulse { animation: none; }
 @media (prefers-reduced-motion: reduce) { .kenburns, .progress-fill, .badge-pulse { animation: none !important; } }
 
 /* Sign-in screens: the columns of notices behind the card drift slowly (transform only). */
@@ -254,8 +220,7 @@ input.bg-transparent:focus-visible { outline: none !important; box-shadow: none 
 
 /* Sign-in card: a soft light travels round its edge (only the gradient rotates; the mask keeps it to a 2px rim). */
 @keyframes authSpin { to { transform: rotate(360deg); } }
-.auth-edge { position: absolute; inset: -2px; overflow: hidden; border-radius: calc(1.75rem + 2px); padding: 2px; background: rgba(255,255,255,.35); pointer-events: none;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
+.auth-edge { display: none; }
 .auth-edge::before { content: ""; position: absolute; inset: -30%; background: conic-gradient(transparent 0 55%, #ffb066 70%, #ff7a1a 75%, transparent 82%, transparent 90%, #7aa2ff 96%, transparent); animation: authSpin 7s linear infinite; }
 .auth-edge-admin::before { background: conic-gradient(transparent 0 55%, #6ee7b7 70%, #10b981 75%, transparent 82%, transparent 90%, #99f6e4 96%, transparent); }
 /* the field in use: its label lights up */
@@ -263,16 +228,8 @@ input.bg-transparent:focus-visible { outline: none !important; box-shadow: none 
 @media (prefers-reduced-motion: reduce) { .auth-edge::before { animation: none; } }
 
 /* home page backdrop: the logo's blue and orange, pooling down the page */
-.home-wash {
-  background-image:
-    radial-gradient(60rem 36rem at 0% 6%, rgb(59 130 246 / 0.22), transparent 70%),
-    radial-gradient(52rem 34rem at 100% 14%, rgb(249 115 22 / 0.2), transparent 70%),
-    radial-gradient(56rem 40rem at 0% 40%, rgb(249 115 22 / 0.14), transparent 70%),
-    radial-gradient(60rem 42rem at 100% 56%, rgb(99 102 241 / 0.2), transparent 70%),
-    radial-gradient(56rem 40rem at 10% 82%, rgb(59 130 246 / 0.18), transparent 70%),
-    linear-gradient(180deg, rgb(219 234 254 / 0.55), rgb(255 237 213 / 0.45) 45%, rgb(224 231 255 / 0.55));
-}
-.dark .home-wash { background-image: radial-gradient(60rem 36rem at 0% 6%, rgb(59 130 246 / 0.14), transparent 70%), radial-gradient(52rem 34rem at 100% 30%, rgb(249 115 22 / 0.1), transparent 70%); }
+.home-wash { background: #f5f6f9; }
+.dark .home-wash { background: transparent; }
 
 /* the feature panels on the home page: white running into ash grey */
 .brand-band {
@@ -288,8 +245,8 @@ input.bg-transparent:focus-visible { outline: none !important; box-shadow: none 
 .spot-edge::before { background: conic-gradient(transparent 0 60%, #f7791e 74%, #94a3b8 79%, transparent 86%); }
 .spot-glow { position: absolute; z-index: -1; width: 26rem; height: 26rem; border-radius: 9999px; pointer-events: none; }
 .dark .spot-glow { opacity: .12; }
-.spot-glow-warm { right: -11rem; bottom: -12rem; background: radial-gradient(closest-side, rgb(255 255 255 / .95), transparent); animation: spotWarm 9s ease-in-out infinite alternate; }
-.spot-glow-cool { left: -12rem; top: 40%; background: radial-gradient(closest-side, rgb(148 163 184 / .45), transparent); animation: spotCool 11s ease-in-out infinite alternate; }
+.spot-glow-warm { display: none; }
+.spot-glow-cool { display: none; }
 @keyframes spotWarm { to { transform: translate(-13rem, -5rem) scale(1.15); } }
 @keyframes spotCool { to { transform: translate(14rem, 6rem) scale(.9); } }
 @media (prefers-reduced-motion: reduce) { .spot-glow { animation: none; } }

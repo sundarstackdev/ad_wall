@@ -89,7 +89,7 @@ export function ListingView({
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[280px_1fr]">
-      <aside className="neon-border sticky top-28 hidden rounded-2xl bg-card p-4 shadow-soft lg:block"><h2 className="mb-3 flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider"><SlidersHorizontal className="h-4 w-4 text-primary" /> Filters</h2>{form}</aside>
+      <aside className="neon-border sticky top-28 hidden rounded-2xl bg-card p-4 shadow-soft lg:block"><h2 className="mb-3 flex items-center gap-2 font-display text-sm font-bold"><SlidersHorizontal className="h-4 w-4 text-primary" /> Filters</h2>{form}</aside>
       <div>
         <div className="glass mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-2.5 pl-4">
           <p className="text-sm font-semibold"><span className="text-gradient font-display text-lg font-extrabold">{total}</span> <span className="text-muted-foreground">result{total === 1 ? "" : "s"}</span></p>

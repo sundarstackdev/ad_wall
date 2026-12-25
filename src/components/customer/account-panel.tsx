@@ -13,6 +13,8 @@ import { MEDIA_LABEL, money } from "@/lib/pricing";
 type MessageItem = { _id: string; fromName: string; fromEmail: string; body: string; isRead: boolean; createdAt: string; ad?: { title?: string; slug?: string } };
 type SearchItem = { _id: string; label: string; query: Record<string, string> };
 
+const settingsInput = "h-11 w-full rounded-lg border bg-background px-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20";
+
 export function AccountPanel({ tab }: { tab: string }) {
   const router = useRouter();
   const [user, setUser] = useState<SessionUser | null>(null);
@@ -129,12 +131,12 @@ export function AccountPanel({ tab }: { tab: string }) {
         </div>
       )}
       {current === "settings" && user && (
-        <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <form className="space-y-3 rounded-2xl border bg-card p-5" onSubmit={(event) => { event.preventDefault(); const data = new FormData(event.currentTarget); act("/api/account", { method: "PATCH", body: JSON.stringify({ name: data.get("name"), phone: data.get("phone") }) }); }}>
-            <h2 className="font-semibold">Profile</h2>
-            <input name="name" defaultValue={user.name} className="w-full rounded-xl border bg-background px-3 py-2" />
-            <input name="phone" defaultValue={user.phone} className="w-full rounded-xl border bg-background px-3 py-2" />
-            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={async (event) => {
+        <div className="mt-5 grid gap-4 lg:grid-cols-2">
+          <form className="space-y-4 rounded-2xl border bg-card p-5" onSubmit={(event) => { event.preventDefault(); const data = new FormData(event.currentTarget); act("/api/account", { method: "PATCH", body: JSON.stringify({ name: data.get("name"), phone: data.get("phone") }) }); }}>
+            <div><h2 className="font-semibold">Profile</h2><p className="text-sm text-muted-foreground">Your name and phone are used as the default contact on new ads.</p></div>
+            <label className="block"><span className="mb-1.5 block text-sm font-medium">Full name</span><input name="name" defaultValue={user.name} autoComplete="name" className={settingsInput} /></label>
+            <label className="block"><span className="mb-1.5 block text-sm font-medium">Phone number</span><input name="phone" type="tel" defaultValue={user.phone} autoComplete="tel" className={settingsInput} /></label>
+            <label className="block"><span className="mb-1.5 block text-sm font-medium">Profile photo</span><input type="file" accept="image/jpeg,image/png,image/webp" className="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-lg file:border file:bg-muted file:px-3 file:py-2 file:text-sm file:font-medium file:text-foreground" onChange={async (event) => {
               const file = event.target.files?.[0];
               if (!file) return;
               const body = new FormData();
@@ -143,28 +145,29 @@ export function AccountPanel({ tab }: { tab: string }) {
               const uploaded = await api<{ url: string }>("/api/upload", { method: "POST", body });
               if (!uploaded.success || !uploaded.data) return toast.error(uploaded.message);
               await act("/api/account", { method: "PATCH", body: JSON.stringify({ avatar: uploaded.data.url }) }, "Photo updated");
-            }} />
-            <button className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Save profile</button>
+            }} /></label>
+            <button className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">Save profile</button>
           </form>
-          <form className="space-y-3 rounded-2xl border bg-card p-5" onSubmit={(event) => { event.preventDefault(); const data = new FormData(event.currentTarget); act("/api/auth/password", { method: "POST", body: JSON.stringify({ currentPassword: data.get("currentPassword"), password: data.get("password"), confirmPassword: data.get("confirmPassword") }) }); }}>
-            <h2 className="font-semibold">Change password</h2>
-            <input name="currentPassword" type="password" placeholder="Current password" className="w-full rounded-xl border bg-background px-3 py-2" />
-            <input name="password" type="password" placeholder="New password" className="w-full rounded-xl border bg-background px-3 py-2" />
-            <input name="confirmPassword" type="password" placeholder="Confirm password" className="w-full rounded-xl border bg-background px-3 py-2" />
-            <button className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Update password</button>
+          <form className="space-y-4 rounded-2xl border bg-card p-5" onSubmit={(event) => { event.preventDefault(); const data = new FormData(event.currentTarget); act("/api/auth/password", { method: "POST", body: JSON.stringify({ currentPassword: data.get("currentPassword"), password: data.get("password"), confirmPassword: data.get("confirmPassword") }) }); }}>
+            <div><h2 className="font-semibold">Change password</h2><p className="text-sm text-muted-foreground">Use 8 or more characters with upper and lower case letters, a number and a symbol.</p></div>
+            <label className="block"><span className="mb-1.5 block text-sm font-medium">Current password</span><input name="currentPassword" type="password" autoComplete="current-password" className={settingsInput} /></label>
+            <label className="block"><span className="mb-1.5 block text-sm font-medium">New password</span><input name="password" type="password" autoComplete="new-password" className={settingsInput} /></label>
+            <label className="block"><span className="mb-1.5 block text-sm font-medium">Confirm new password</span><input name="confirmPassword" type="password" autoComplete="new-password" className={settingsInput} /></label>
+            <button className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">Update password</button>
           </form>
-          <form className="space-y-3 rounded-2xl border bg-card p-5" onSubmit={(event) => { event.preventDefault(); const data = new FormData(event.currentTarget); act("/api/auth/email", { method: "POST", body: JSON.stringify({ email: data.get("email"), password: data.get("password") }) }); }}>
-            <h2 className="font-semibold">Change email</h2>
-            <input name="email" type="email" placeholder="New email" className="w-full rounded-xl border bg-background px-3 py-2" />
-            <input name="password" type="password" placeholder="Current password" className="w-full rounded-xl border bg-background px-3 py-2" />
-            <button className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Send confirmation</button>
+          <form className="space-y-4 rounded-2xl border bg-card p-5" onSubmit={(event) => { event.preventDefault(); const data = new FormData(event.currentTarget); act("/api/auth/email", { method: "POST", body: JSON.stringify({ email: data.get("email"), password: data.get("password") }) }); }}>
+            <div><h2 className="font-semibold">Change email</h2><p className="text-sm text-muted-foreground">We send a confirmation link to the new address.</p></div>
+            <label className="block"><span className="mb-1.5 block text-sm font-medium">New email</span><input name="email" type="email" autoComplete="email" className={settingsInput} /></label>
+            <label className="block"><span className="mb-1.5 block text-sm font-medium">Current password</span><input name="password" type="password" autoComplete="current-password" className={settingsInput} /></label>
+            <button className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">Send confirmation</button>
           </form>
-          <form className="space-y-3 rounded-2xl border bg-card p-5" onSubmit={(event) => { event.preventDefault(); const data = new FormData(event.currentTarget); act("/api/account", { method: "DELETE", body: JSON.stringify({ password: data.get("password") }) }).then(() => router.push("/")); }}>
-            <h2 className="font-semibold">Delete account</h2>
-            <p className="text-sm text-muted-foreground">This signs you out and soft-deletes your ads.</p>
-            <input name="password" type="password" placeholder="Password" className="w-full rounded-xl border bg-background px-3 py-2" />
-            <button className="rounded-full bg-danger px-4 py-2 text-sm font-semibold text-white">Delete account</button>
-            <button type="button" className="ml-2 text-sm underline" onClick={() => act("/api/auth/logout-all", { method: "POST" }).then(() => router.push("/"))}>Log out of all devices</button>
+          <form className="space-y-4 rounded-2xl border border-red-200 bg-card p-5 dark:border-red-500/30" onSubmit={(event) => { event.preventDefault(); const data = new FormData(event.currentTarget); act("/api/account", { method: "DELETE", body: JSON.stringify({ password: data.get("password") }) }).then(() => router.push("/")); }}>
+            <div><h2 className="font-semibold">Delete account</h2><p className="text-sm text-muted-foreground">This signs you out and removes your ads from the site.</p></div>
+            <label className="block"><span className="mb-1.5 block text-sm font-medium">Enter your password to confirm</span><input name="password" type="password" autoComplete="current-password" className={settingsInput} /></label>
+            <div className="flex flex-wrap items-center gap-3">
+              <button className="rounded-lg bg-danger px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">Delete account</button>
+              <button type="button" className="text-sm text-muted-foreground underline hover:text-foreground" onClick={() => act("/api/auth/logout-all", { method: "POST" }).then(() => router.push("/"))}>Log out of all devices</button>
+            </div>
           </form>
         </div>
       )}

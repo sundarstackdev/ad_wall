@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PromoBanner } from "@/components/customer/promo-banner";
 import { SubChips } from "@/components/customer/sub-chips";
 import { PageHero } from "@/components/customer/page-hero";
 import { CategoryRail } from "@/components/customer/category-rail";
 import { ListingView } from "@/components/customer/listing-controls";
 import { dbConnect } from "@/lib/db";
-import { Category, SubCategory } from "@/models/Catalog";
+import { Category } from "@/models/Catalog";
 import { cached } from "@/lib/cache";
 import { activeLocations, activeSubs, searchAds, subCounts } from "@/lib/services/listings";
 import type { PublicAd } from "@/types";

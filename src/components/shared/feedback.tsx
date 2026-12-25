@@ -185,7 +185,7 @@ export function FeedbackHost() {
             exit={{ opacity: 0, scale: 0.94, y: 12 }}
             transition={{ type: "spring", stiffness: 360, damping: 26 }}
             onClick={item.kind === "success" ? close : undefined}
-            className={`relative w-full max-w-[400px] overflow-hidden rounded-3xl border bg-card px-7 pb-7 pt-8 text-center shadow-[0_30px_80px_-20px_rgba(30,27,75,0.6)] ${item.kind === "success" ? "cursor-pointer" : ""}`}
+            className={`relative w-full max-w-[400px] overflow-hidden rounded-2xl border bg-card px-7 pb-7 pt-8 text-center shadow-[0_30px_80px_-20px_rgba(30,27,75,0.6)] ${item.kind === "success" ? "cursor-pointer" : ""}`}
           >
             <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 h-28 opacity-70 ${item.kind === "error" ? "bg-gradient-to-b from-rose-500/15" : item.kind === "send" ? "bg-gradient-to-b from-indigo-500/20" : "bg-gradient-to-b from-emerald-500/15"} to-transparent`} />
             {blocking && (

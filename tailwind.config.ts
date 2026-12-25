@@ -43,8 +43,8 @@ const config: Config = {
         inkmute: "rgb(var(--a-mute) / <alpha-value>)",
       },
       boxShadow: {
-        soft: "0 10px 40px -18px rgba(15, 23, 42, 0.35)",
-        glow: "0 12px 40px -12px hsl(var(--primary) / 0.35)",
+        soft: "0 1px 2px rgba(15, 23, 42, 0.06), 0 6px 16px -8px rgba(15, 23, 42, 0.14)",
+        glow: "0 1px 2px rgba(15, 23, 42, 0.18)",
       },
       keyframes: {
         float: { "0%,100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-14px)" } },
@@ -56,13 +56,13 @@ const config: Config = {
         wordIn: { "0%": { opacity: "0", transform: "translateY(60%)" }, "12%,88%": { opacity: "1", transform: "translateY(0)" }, "100%": { opacity: "0", transform: "translateY(-60%)" } },
       },
       animation: {
-        float: "float 6s ease-in-out infinite",
-        "float-slow": "float 9s ease-in-out infinite",
+        float: "none",
+        "float-slow": "none",
         drift: "drift 14s ease-in-out infinite",
-        "gradient-shift": "gradientShift 8s ease infinite",
+        "gradient-shift": "none",
         marquee: "marquee 38s linear infinite",
         "pulse-ring": "pulseRing 1.8s ease-out infinite",
-        shine: "shine 3.2s ease-in-out infinite",
+        shine: "none",
       },
       borderRadius: {
         "2xl": "1rem",

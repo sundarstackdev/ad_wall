@@ -44,7 +44,7 @@ export function SubChips({ base, subs, active = "", total }: { base: string; sub
   );
 
   return (
-    <div className="overflow-hidden rounded-3xl border bg-card shadow-soft">
+    <div className="overflow-hidden rounded-2xl border bg-card shadow-soft">
       <div className={`flex flex-wrap items-center gap-3 bg-gradient-to-r ${look.wash} to-transparent px-3 py-2.5 sm:px-4`}>
         <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${look.icon_bg} text-white shadow-md`}><look.icon className="h-5 w-5" strokeWidth={1.8} /></span>
         <div className="min-w-0 flex-1 leading-tight">

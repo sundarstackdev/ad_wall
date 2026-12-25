@@ -70,7 +70,7 @@ export function LocalProsSection() {
 
   return (
     <section className="mx-auto mt-10 px-3 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
-      <div className="mx-auto max-w-6xl overflow-hidden brand-band rounded-[2rem] border p-4 text-foreground shadow-[0_30px_60px_-35px_rgba(30,41,59,0.45)] sm:p-7">
+      <div className="mx-auto max-w-6xl overflow-hidden brand-band rounded-2xl border p-4 text-foreground shadow-[0_30px_60px_-35px_rgba(30,41,59,0.45)] sm:p-7">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
             <h2 className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">

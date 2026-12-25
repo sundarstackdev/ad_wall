@@ -39,7 +39,7 @@ export function MostViewed({ ads }: { ads: PublicAd[] }) {
         </div>
 
         <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-          <Link href={`/ad/${shown.slug}`} className="group relative block h-60 overflow-hidden rounded-3xl bg-slate-900 text-white sm:h-72 lg:h-auto">
+          <Link href={`/ad/${shown.slug}`} className="group relative block h-60 overflow-hidden rounded-2xl bg-slate-900 text-white sm:h-72 lg:h-auto">
             <AnimatePresence initial={false}>
               <motion.div key={shown.id} initial={reduce ? { opacity: 0 } : { clipPath: "circle(0% at 100% 50%)" }} animate={reduce ? { opacity: 1 } : { clipPath: "circle(150% at 100% 50%)" }} exit={{ opacity: 0.99 }} transition={{ duration: 0.7, ease: [0.65, 0, 0.35, 1] }} className="absolute inset-0">
                 {shown.images?.[0]?.url ? <img src={sized(shown.images[0].url, 900)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" /> : <span className="bg-aurora absolute inset-0" />}

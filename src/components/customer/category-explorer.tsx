@@ -115,7 +115,7 @@ export function CategoryExplorer({ categories, subsByCategory }: { categories: C
   const subs = subsByCategory[shown.slug] || [];
 
   return (
-    <div onPointerEnter={preload} className="mx-auto max-w-6xl overflow-hidden brand-band brand-band-flip rounded-[2rem] border text-foreground shadow-[0_30px_60px_-35px_rgba(30,41,59,0.45)]">
+    <div onPointerEnter={preload} className="mx-auto max-w-6xl overflow-hidden brand-band brand-band-flip rounded-2xl border text-foreground shadow-[0_30px_60px_-35px_rgba(30,41,59,0.45)]">
       {/* desktop and laptop: index on the left, stage on the right */}
       <div className="hidden lg:grid lg:grid-cols-[22rem_minmax(0,1fr)]">
         <ul className="flex flex-col justify-center gap-1 p-4">
@@ -147,7 +147,7 @@ export function CategoryExplorer({ categories, subsByCategory }: { categories: C
           })}
         </ul>
 
-        <div className="relative m-2 min-h-[35rem] overflow-hidden rounded-3xl text-white">
+        <div className="relative m-2 min-h-[35rem] overflow-hidden rounded-2xl text-white">
           <AnimatePresence initial={false}>
             <Picture key={shown.slug} slug={shown.slug} width={1100} />
           </AnimatePresence>

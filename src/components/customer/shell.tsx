@@ -48,7 +48,7 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
   return (
     <header className="glass sticky top-0 z-40 border-b">
       <div className="mx-auto flex items-center gap-3 px-4 py-2.5 sm:px-8 md:grid md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-4 lg:px-16 xl:px-24 2xl:px-32">
-        <Link href="/" className="shrink-0 transition hover:scale-105 active:scale-95" aria-label={siteName}>
+        <Link href="/" className="shrink-0 transition active:scale-95" aria-label={siteName}>
           <Brand siteName={siteName} priority />
         </Link>
         <form action="/search" className="hidden min-w-0 w-full max-w-3xl items-center justify-self-center overflow-hidden rounded-full border bg-card py-1 pl-4 pr-1 shadow-soft transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 md:flex">
@@ -84,7 +84,7 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
             <Sun className="hidden h-4 w-4 dark:block" />
             <Moon className="h-4 w-4 dark:hidden" />
           </button>
-          <Link href="/post" className="btn-shine bg-sunrise inline-flex items-center gap-1 rounded-full px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:scale-105 active:scale-95">
+          <Link href="/post" className="btn-shine bg-sunrise inline-flex items-center gap-1 rounded-full px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition active:scale-95">
             <Plus className="h-4 w-4" /> Create ad
           </Link>
           {user ? (
@@ -150,7 +150,7 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
                     ))}
                     {user && (
                       <>
-                        <p className="mt-3 px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Your account</p>
+                        <p className="mt-3 px-3 text-[11px] font-bold text-muted-foreground">Your account</p>
                         {([
                           ["/account", "My Ads", LayoutGrid],
                           ["/account?tab=favorites", "Favorites", Heart],
@@ -226,7 +226,7 @@ export function Footer({ siteName }: { siteName: string }) {
         </div>
         <div>
           <p className="text-sm text-muted-foreground">Meet in public, never wire money to a stranger, and verify the item before you pay.</p>
-          <Link href="/post" className="btn-shine bg-aurora mt-4 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-white shadow-glow transition hover:scale-105 active:scale-95"><Plus className="h-4 w-4" /> Create your ad</Link>
+          <Link href="/post" className="btn-shine bg-aurora mt-4 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-white shadow-glow transition active:scale-95"><Plus className="h-4 w-4" /> Create your ad</Link>
         </div>
       </div>
     </footer>

@@ -45,14 +45,14 @@ export function HomeDirectory({ categories, subsByCategory, ads = [] }: { catego
 
       <section className="mx-auto mt-10 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
         <Reveal>
-          <div className="bg-aurora relative flex flex-col items-center justify-between gap-4 overflow-hidden rounded-3xl px-6 py-9 text-center text-white shadow-glow sm:flex-row sm:px-10 sm:text-left">
+          <div className="bg-aurora relative flex flex-col items-center justify-between gap-4 overflow-hidden rounded-2xl px-6 py-9 text-center text-white shadow-glow sm:flex-row sm:px-10 sm:text-left">
             <div className="pointer-events-none absolute -left-10 -top-12 h-44 w-44 animate-drift rounded-full bg-white/15 blur-2xl" />
             <div className="pointer-events-none absolute -bottom-14 right-24 h-48 w-48 animate-drift rounded-full bg-orange-400/30 blur-3xl [animation-delay:-6s]" />
             <div className="relative">
               <h2 className="font-display text-2xl font-extrabold sm:text-3xl">Have something to sell, rent or offer?</h2>
               <p className="mt-1 text-sm text-white/85 sm:text-base">Post a free ad in a few minutes and reach people nearby.</p>
             </div>
-            <Link href="/post" className="btn-shine bg-sunrise relative inline-flex shrink-0 items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:scale-105 active:scale-95">
+            <Link href="/post" className="btn-shine bg-sunrise relative inline-flex shrink-0 items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white shadow-lg transition active:scale-95">
               Post a free ad <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>

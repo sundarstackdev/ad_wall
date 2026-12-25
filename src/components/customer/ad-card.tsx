@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Clock, Eye, Flame, MapPin, Sparkles, Star } from "lucide-react";
+import { Eye, Flame, MapPin, Sparkles, Star } from "lucide-react";
 import { priceLabel, when, sized } from "@/lib/client";
 import { tierOf } from "@/lib/tiers";
 import type { PublicAd } from "@/types";
@@ -74,7 +74,7 @@ export function AdRow({ ad }: { ad: PublicAd; index?: number }) {
 
 function AdListHeader() {
   return (
-    <div className={`hidden gap-x-4 border-b bg-muted/50 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground lg:grid ${AD_COLS}`}>
+    <div className={`hidden gap-x-4 border-b bg-muted/50 px-4 py-2 text-[11px] font-bold text-muted-foreground lg:grid ${AD_COLS}`}>
       <span>Ad</span><span>Category</span><span>Location</span><span>Price</span><span>Posted</span><span className="text-right">Views</span>
     </div>
   );

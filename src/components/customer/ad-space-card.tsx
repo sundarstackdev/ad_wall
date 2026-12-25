@@ -13,12 +13,12 @@ const KIND: Record<PlaceOpt["kind"], { label: string; tone: string }> = {
 export function AdSpaceCard({ place, href = "/post" }: { place: PlaceOpt; href?: string }) {
   const kind = KIND[place.kind];
   return (
-    <Link href={href} className="lift neon-border group relative block overflow-hidden rounded-3xl bg-slate-900 shadow-soft">
+    <Link href={href} className="lift neon-border group relative block overflow-hidden rounded-2xl bg-slate-900 shadow-soft">
       <div className="relative aspect-[4/5] sm:aspect-[5/6]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {place.image && <img src={sized(place.image, 640)} alt={place.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110" />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/5" />
-        <span className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow ${kind.tone}`}>{kind.label}</span>
+        <span className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-bold text-white shadow ${kind.tone}`}>{kind.label}</span>
         <div className="absolute inset-x-0 bottom-0 p-4 text-white">
           <p className="font-display text-lg font-extrabold leading-tight">{place.name}</p>
           <p className="mt-1 flex items-center gap-1 text-xs text-white/80">{place.kind === "site" ? <Globe className="h-3.5 w-3.5 shrink-0" /> : <MapPin className="h-3.5 w-3.5 shrink-0" />}<span className="truncate">{place.kind === "site" ? (place.locationName || "On the website") : `${place.locationName}${place.city ? `, ${place.city}` : ""}`}</span></p>

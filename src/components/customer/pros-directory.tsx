@@ -4,11 +4,11 @@ import { Dropdown, DropdownOption } from "@/components/shared/dropdown";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, BadgeCheck, Clock, LayoutGrid, List, Languages, Crosshair, Loader2, MapPin, Phone, Search, Sparkles, Star, Wallet, Wrench, X } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Clock, LayoutGrid, List, Crosshair, Loader2, MapPin, Phone, Search, Sparkles, Star, Wallet, Wrench, X } from "lucide-react";
 import { Stars } from "@/components/customer/stars";
 import { WhatsAppIcon } from "@/components/shared/whatsapp-icon";
 import { TRADE_ICONS } from "@/components/customer/trade-icons";
-import { api, sized } from "@/lib/client";
+import { api } from "@/lib/client";
 import { TradeCover } from "@/components/customer/trade-cover";
 import { AREAS, TRADES } from "@/lib/trades";
 import { money } from "@/lib/pricing";
@@ -95,10 +95,10 @@ function Actions({ pro, compact }: { pro: Pro; compact?: boolean }) {
 
 /** Grid card: coloured cover, overlapping photo, rating, skills, quick facts and big call buttons. */
 function ProCard({ pro, index }: { pro: Pro; index: number }) {
-  const { Ico, attrs, skills, charge, availableNow, topRated, color } = useProFacts(pro);
+  const { attrs, charge, availableNow, topRated, color } = useProFacts(pro);
   return (
-    <motion.article initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: Math.min(index, 9) * 0.05, type: "spring", stiffness: 200, damping: 20 }} whileHover={{ y: -8 }} className="group relative flex flex-col overflow-hidden rounded-3xl border bg-card shadow-soft transition-shadow duration-300 hover:shadow-glow">
-      <span aria-hidden className={`pointer-events-none absolute inset-0 z-20 rounded-3xl opacity-0 ring-2 ring-inset ring-white/0 transition duration-300 group-hover:opacity-100 group-hover:ring-primary/40`} />
+    <motion.article initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: Math.min(index, 9) * 0.05, type: "spring", stiffness: 200, damping: 20 }} whileHover={{ y: -8 }} className="group relative flex flex-col overflow-hidden rounded-2xl border bg-card shadow-soft transition-shadow duration-300 hover:shadow-glow">
+      <span aria-hidden className={`pointer-events-none absolute inset-0 z-20 rounded-2xl opacity-0 ring-2 ring-inset ring-white/0 transition duration-300 group-hover:opacity-100 group-hover:ring-primary/40`} />
       <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 z-10 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0 transition-all duration-700 group-hover:left-[130%] group-hover:opacity-100" />
       <div className={`relative h-16 overflow-hidden bg-gradient-to-br ${color}`}>
         <span className="absolute inset-0 bg-gradient-to-br from-slate-900/45 via-slate-900/10 to-transparent" />
@@ -151,8 +151,8 @@ function ProRow({ pro }: { pro: Pro; index?: number }) {
       <span className="hidden truncate text-[13px] font-semibold lg:block">{charge}</span>
       <span className="hidden text-[13px] lg:block">{pro.ratingCount ? <span className="inline-flex items-center gap-1 font-semibold"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {(pro.ratingAvg || 0).toFixed(1)} <span className="font-normal text-muted-foreground">({pro.ratingCount})</span></span> : <span className="text-muted-foreground">New</span>}</span>
       <span className="flex items-center justify-end gap-1.5">
-        {phone && <a href={`tel:${phone}`} aria-label="Call" title="Call" className="grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground transition hover:scale-110"><Phone className="h-4 w-4" /></a>}
-        {phone && <a href={wa} target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp" className="grid h-8 w-8 place-items-center rounded-full bg-[#25D366] text-white transition hover:scale-110"><WhatsAppIcon className="h-4 w-4" /></a>}
+        {phone && <a href={`tel:${phone}`} aria-label="Call" title="Call" className="grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground transition"><Phone className="h-4 w-4" /></a>}
+        {phone && <a href={wa} target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp" className="grid h-8 w-8 place-items-center rounded-full bg-[#25D366] text-white transition"><WhatsAppIcon className="h-4 w-4" /></a>}
         <Link href={`/ad/${pro.slug}`} aria-label="View profile" title="View profile" className="grid h-8 w-8 place-items-center rounded-full border transition hover:border-primary hover:text-primary"><ArrowUpRight className="h-4 w-4" /></Link>
       </span>
     </div>
@@ -167,7 +167,7 @@ function ProGrid({ view, items }: { view: string; items: Pro[] }) {
 function ProList({ items }: { items: Pro[] }) {
   return (
     <div className="overflow-hidden rounded-2xl border bg-card shadow-soft">
-      <div className={`hidden gap-x-4 border-b bg-muted/50 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground lg:grid ${PRO_COLS}`}>
+      <div className={`hidden gap-x-4 border-b bg-muted/50 px-4 py-2 text-[11px] font-bold text-muted-foreground lg:grid ${PRO_COLS}`}>
         <span>Pro</span><span>Area</span><span>Experience</span><span>Charges</span><span>Rating</span><span className="text-right">Contact</span>
       </div>
       <div className="divide-y">{items.map((pro, index) => <ProRow key={pro.id} pro={pro} index={index} />)}</div>
@@ -251,7 +251,7 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
   const farItems = pos ? sorted.filter((pro) => pro.distanceKm === null || pro.distanceKm > radius) : [];
   return (
     <div>
-      <div className="rounded-3xl border bg-card p-3 shadow-soft sm:p-4">
+      <div className="rounded-2xl border bg-card p-3 shadow-soft sm:p-4">
         <div className="flex flex-col gap-2 sm:flex-row">
           <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border bg-background px-4 py-2.5 transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -261,7 +261,7 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
           <div className="flex items-center gap-2.5 rounded-2xl border-2 border-primary/40 bg-primary/5 py-1 pl-2.5 pr-2 transition hover:border-primary">
             {!trade && <span className="bg-aurora grid h-7 w-7 shrink-0 place-items-center rounded-lg text-white"><Wrench className="h-3.5 w-3.5" /></span>}
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-primary">Which service do you need?</p>
+              <p className="text-[10px] font-bold text-primary">Which service do you need?</p>
             <Dropdown bare searchable searchPlaceholder="Search trades…" aria-label="Choose a trade" placeholder="All services" className="w-full min-w-[12rem] font-bold" value={trade} onChange={(event) => pick(event.target.value)}>
               <DropdownOption value="" meta={Object.values(counts).reduce((sum, value) => sum + value, 0)} icon={<span className="bg-aurora grid h-7 w-7 shrink-0 place-items-center rounded-lg text-white"><Sparkles className="h-3.5 w-3.5" /></span>}>All services</DropdownOption>
               {TRADES.map((item) => {
@@ -276,7 +276,7 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
           <div className="flex items-center gap-2.5 rounded-2xl border-2 border-primary/20 bg-background py-1 pl-3 pr-2 transition hover:border-primary">
             <MapPin className="h-5 w-5 shrink-0 text-primary" />
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Where?</p>
+              <p className="text-[10px] font-bold text-muted-foreground">Where?</p>
             <Dropdown bare aria-label="Pick your area" placeholder="Choose your area" className="w-full min-w-[10rem]" value={posLabel && AREAS.some((area) => area.name === posLabel) ? posLabel : ""} onChange={(event) => { const area = AREAS.find((item) => item.name === event.target.value); if (area) { setPos({ lat: area.lat, lng: area.lng }); setPosLabel(area.name); setGeoError(""); } else { setPos(null); setPosLabel(""); } }}>
               <option value="">Choose your area</option>
               {AREAS.map((area) => <option key={area.name} value={area.name}>{area.name}</option>)}
@@ -316,7 +316,7 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
         </div>
         <AnimatePresence mode="popLayout">
           {items.length === 0 && !loading ? (
-            <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-3xl border border-dashed bg-card p-8 text-center">
+            <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-2xl border border-dashed bg-card p-8 text-center">
               <p className="font-display text-lg font-bold">No {active ? active.name.toLowerCase() : "pros"} listed here yet</p>
               <p className="mt-1 text-sm text-muted-foreground">Are you one? Be the first to list yourself, it is free.</p>
               <Link href={active ? `/post?trade=${active.slug}` : "/post"} className="btn-shine bg-aurora mt-4 inline-flex rounded-full px-5 py-2.5 text-sm font-bold text-white">List myself free</Link>

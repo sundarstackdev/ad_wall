@@ -23,7 +23,7 @@ export default function ContactPage() {
           ))}
         </div>
         <Reveal delay={0.1}>
-          <div className="brand-band rounded-3xl border p-5 shadow-soft sm:p-7">
+          <div className="brand-band rounded-2xl border p-5 shadow-soft sm:p-7">
             <h2 className="mb-3 font-display text-xl font-extrabold">Send a message</h2>
             <ContactForm />
           </div>

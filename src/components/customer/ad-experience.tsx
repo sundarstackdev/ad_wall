@@ -15,7 +15,6 @@ import { MEDIA_LABEL } from "@/lib/pricing";
 import { tierOf } from "@/lib/tiers";
 import { AdCard } from "@/components/customer/ad-card";
 import { ReviewsPanel } from "@/components/customer/reviews-panel";
-import { Stars } from "@/components/customer/stars";
 import type { PublicAd } from "@/types";
 
 const MapView = dynamic(() => import("@/components/shared/map-view").then((mod) => mod.MapView), { ssr: false, loading: () => <div className="h-72 animate-pulse rounded-2xl bg-muted" /> });
@@ -122,7 +121,7 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
                 [Facebook, "Share on Facebook", () => share("facebook"), "text-blue-600"],
                 [Flag, "Report this ad", () => setReportOpen(true), ""],
               ] as const).map(([Icon, label, action, tone]) => (
-                <button key={label} type="button" onClick={action} aria-label={label} title={label} className="grid h-9 w-9 place-items-center rounded-full border bg-card transition hover:scale-110 hover:border-primary"><Icon className={`h-4 w-4 ${tone}`} /></button>
+                <button key={label} type="button" onClick={action} aria-label={label} title={label} className="grid h-9 w-9 place-items-center rounded-full border bg-card transition hover:border-primary"><Icon className={`h-4 w-4 ${tone}`} /></button>
               ))}
             </div>
             <dl className="mt-3 grid grid-cols-2 gap-1.5 text-[13px] xl:grid-cols-3">
@@ -137,7 +136,7 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
               ] as const).map(([Icon, label, value]) => (
                 <div key={label} className={`flex items-center gap-2 rounded-lg border bg-card px-2 py-1.5 ${String(value).length > 26 ? "col-span-2" : ""}`}>
                   <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-primary/10 text-primary"><Icon className="h-3.5 w-3.5" /></span>
-                  <span className="min-w-0"><span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</span><span className="block break-words font-medium leading-snug">{value}</span></span>
+                  <span className="min-w-0"><span className="block text-[10px] font-semibold text-muted-foreground">{label}</span><span className="block break-words font-medium leading-snug">{value}</span></span>
                 </div>
               ))}
             </dl>
@@ -162,7 +161,7 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {ad.campaign.placeImage && <img src={ad.campaign.placeImage} alt={ad.campaign.placeName} className="h-full w-full object-cover" />}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-              <p className="absolute bottom-2 left-4 right-4 text-xs font-bold uppercase tracking-wider text-white/90">Where this ad runs</p>
+              <p className="absolute bottom-2 left-4 right-4 text-xs font-bold text-white/90">Where this ad runs</p>
             </div>
             <div className="space-y-0.5 p-3 text-sm">
               <p className="font-display text-base font-bold">{ad.campaign.placeName}</p>

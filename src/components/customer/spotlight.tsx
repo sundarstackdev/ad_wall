@@ -23,7 +23,7 @@ export function Spotlight({ ads, scroller, pinned = false }: { ads: PublicAd[]; 
         const big = index === 0;
         return (
           <motion.div key={ad.id} initial={reduce ? false : { opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ delay: Math.min(index, 4) * 0.07, duration: 0.55, ease: [0.2, 0.8, 0.2, 1] }} className={`shrink-0 ${pinned ? "" : "snap-start"} ${big ? "w-[84%] sm:w-[52%] lg:w-[36%]" : "w-[66%] sm:w-[34%] lg:w-[24%]"}`}>
-            <Link href={`/ad/${ad.slug}`} className={`lift group relative block overflow-hidden rounded-3xl bg-slate-900 shadow-[0_24px_50px_-18px_rgba(0,0,0,0.8)] ${pinned ? "h-[clamp(14rem,calc(100svh-30rem),30rem)]" : "h-[26rem] sm:h-[30rem]"} ${(ad.promoRank || 0) >= 3 ? "ring-2 ring-amber-300/90 shadow-[0_0_40px_-6px_rgba(251,191,36,0.6)]" : "ring-1 ring-white/25"}`}>
+            <Link href={`/ad/${ad.slug}`} className={`lift group relative block overflow-hidden rounded-2xl bg-slate-900 shadow-[0_24px_50px_-18px_rgba(0,0,0,0.8)] ${pinned ? "h-[clamp(14rem,calc(100svh-30rem),30rem)]" : "h-[26rem] sm:h-[30rem]"} ${(ad.promoRank || 0) >= 3 ? "ring-2 ring-amber-300/90 shadow-[0_0_40px_-6px_rgba(251,191,36,0.6)]" : "ring-1 ring-white/25"}`}>
               <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 z-10 w-1/3 -skew-x-12 bg-white/20 opacity-0 blur-md transition duration-700 group-hover:translate-x-[460%] group-hover:opacity-100" />
               {ad.images?.[0]?.url && (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -31,7 +31,7 @@ export function Spotlight({ ads, scroller, pinned = false }: { ads: PublicAd[]; 
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/10" />
               <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-                {tier ? <span className={`badge-pulse inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider shadow-md ${tier.badge}`}><Sparkles className="h-3 w-3" /> {tier.name}</span> : <span />}
+                {tier ? <span className={`badge-pulse inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold shadow-md ${tier.badge}`}><Sparkles className="h-3 w-3" /> {tier.name}</span> : <span />}
                 {c && <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur"><MediaIcon className="h-3 w-3 shrink-0" /> <span className="truncate">{MEDIA_LABEL[c.mediaType]}</span></span>}
               </div>
               <div className="absolute inset-x-0 bottom-0 p-4 text-white">
@@ -121,7 +121,7 @@ export function SpotlightSection({ ads }: { ads: PublicAd[] }) {
   if (!ads.length) return null;
   return (
     <section ref={outer} className="relative mx-auto mt-10 px-3 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
-      <div className={`relative isolate overflow-hidden rounded-[2rem] border border-white/70 bg-gradient-to-br from-amber-50 via-white to-fuchsia-50 px-4 pb-6 pt-7 shadow-[0_30px_80px_-35px_rgba(168,85,247,0.55)] dark:border-white/10 dark:from-slate-900 dark:via-indigo-950 dark:to-purple-950 sm:px-8 sm:pb-8 sm:pt-9 ${pin ? "sticky top-[76px]" : ""}`}>
+      <div className={`relative isolate overflow-hidden rounded-2xl border border-white/70 bg-gradient-to-br from-amber-50 via-white to-fuchsia-50 px-4 pb-6 pt-7 shadow-[0_30px_80px_-35px_rgba(168,85,247,0.55)] dark:border-white/10 dark:from-slate-900 dark:via-indigo-950 dark:to-purple-950 sm:px-8 sm:pb-8 sm:pt-9 ${pin ? "sticky top-[76px]" : ""}`}>
         <div aria-hidden className="pointer-events-none absolute -left-20 -top-24 -z-10 h-80 w-80 animate-drift rounded-full bg-amber-300/50 blur-3xl dark:bg-amber-400/20" />
         <div aria-hidden className="pointer-events-none absolute -right-16 top-6 -z-10 h-72 w-72 animate-drift rounded-full bg-fuchsia-300/45 blur-3xl [animation-delay:-5s] dark:bg-fuchsia-500/20" />
         <div aria-hidden className="pointer-events-none absolute bottom-[-6rem] left-1/3 -z-10 h-72 w-72 animate-drift rounded-full bg-sky-300/40 blur-3xl [animation-delay:-9s] dark:bg-sky-500/15" />
@@ -135,12 +135,12 @@ export function SpotlightSection({ ads }: { ads: PublicAd[] }) {
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <motion.div initial={reduce ? false : { opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-            <p className="inline-flex items-center gap-2 rounded-full border border-amber-400/50 bg-amber-100 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-amber-700 dark:bg-amber-300/10 dark:text-amber-300">
+            <p className="inline-flex items-center gap-2 rounded-full border border-amber-400/50 bg-amber-100 px-3 py-1 text-xs font-bold text-amber-700 dark:bg-amber-300/10 dark:text-amber-300">
               <Crown className="h-3.5 w-3.5" /> Featured advertisers
               <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" /></span>
             </p>
             <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-              Ads in the <span className="bg-gradient-to-r from-amber-500 via-pink-500 to-violet-600 bg-clip-text text-transparent">spotlight</span>
+              Ads in the <span className="text-primary">spotlight</span>
             </h2>
             <p className="mt-2 max-w-xl text-sm text-muted-foreground sm:text-base [@media(max-height:760px)]:hidden">Offers from advertisers on the Promoted and Top Spotlight plans. They are shown first, everywhere on Town Port.</p>
             <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
@@ -150,8 +150,8 @@ export function SpotlightSection({ ads }: { ads: PublicAd[] }) {
           </motion.div>
           <div className="flex items-center gap-2">
             <Link href="/advertise" className="hidden items-center gap-1.5 rounded-full border border-primary/30 bg-white px-4 py-2 text-sm font-bold text-primary shadow-sm transition hover:bg-primary hover:text-primary-foreground dark:bg-white/10 sm:inline-flex">Get your ad here <ArrowUpRight className="h-4 w-4" /></Link>
-            <button type="button" aria-label="Previous ads" onClick={() => go(-1)} disabled={edge.start} className="grid h-11 w-11 place-items-center rounded-full border bg-white text-foreground shadow-sm transition hover:scale-110 disabled:opacity-30 disabled:hover:scale-100 dark:bg-white/10"><ChevronLeft className="h-5 w-5" /></button>
-            <button type="button" aria-label="Next ads" onClick={() => go(1)} disabled={edge.end} className="grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white shadow-lg transition hover:scale-110 disabled:opacity-30 disabled:hover:scale-100"><ChevronRight className="h-5 w-5" /></button>
+            <button type="button" aria-label="Previous ads" onClick={() => go(-1)} disabled={edge.start} className="grid h-11 w-11 place-items-center rounded-full border bg-white text-foreground shadow-sm transition disabled:opacity-30 disabled:hover:scale-100 dark:bg-white/10"><ChevronLeft className="h-5 w-5" /></button>
+            <button type="button" aria-label="Next ads" onClick={() => go(1)} disabled={edge.end} className="grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white shadow-lg transition disabled:opacity-30 disabled:hover:scale-100"><ChevronRight className="h-5 w-5" /></button>
           </div>
         </div>
 

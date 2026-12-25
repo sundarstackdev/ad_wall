@@ -40,7 +40,7 @@ export function PageHero({ eyebrow, title, subtitle, crumbs = [], children, acti
             ))}
           </motion.nav>
         )}
-        {eyebrow && crumbs.length === 0 && <motion.p {...fade(0.05)} className="mb-1 text-xs font-bold uppercase tracking-[0.2em] text-primary">{eyebrow}</motion.p>}
+        {eyebrow && crumbs.length === 0 && <motion.p {...fade(0.05)} className="mb-1 text-xs font-bold text-primary">{eyebrow}</motion.p>}
         <motion.h1 {...fade(0.1)} className="font-display text-2xl font-extrabold capitalize tracking-tight sm:text-3xl"><span className="text-primary">{title}</span></motion.h1>
         {(subtitle || action) && (
           <motion.div {...fade(0.18)} className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChapterBar, Chapter, Closing, InfoHero, Split } from "@/components/customer/info-blocks";
+import { ChapterBar, Chapter, Closing, InfoHero, PhotoCredits, Split } from "@/components/customer/info-blocks";
 import { INFO } from "@/components/customer/info-content";
 
 /** About, Safety, Privacy and Terms: photo opening, quick facts, two-sided summary, then chapters. */
@@ -17,6 +17,7 @@ export function InfoView({ slug, note }: { slug: keyof typeof INFO; note?: strin
         {doc.sections.map((section, index) => <Chapter key={section.id} section={section} flip={index % 2 === 1} />)}
       </div>
       <Closing cta={doc.cta} />
+      <PhotoCredits photos={[doc.photo, ...doc.sections.map((section) => section.photo)]} />
     </div>
   );
 }

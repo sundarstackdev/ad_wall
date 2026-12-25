@@ -2,15 +2,21 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { Loader2 } from "lucide-react";
+
+const SHOW_AFTER = 200; // ms: quick actions never flash a loader
 
 function Bar() {
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const [width, setWidth] = useState(0);
   const [visible, setVisible] = useState(false);
+  const [pill, setPill] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const safety = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pillTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const running = useRef(false);
+  const requests = useRef(0);
 
   function stopTimers() {
     if (timer.current) clearInterval(timer.current);
@@ -19,10 +25,23 @@ function Bar() {
     safety.current = null;
   }
 
+  /** Shows the "Loading" pill if the work is still going after a short wait. */
+  function armPill(text: string) {
+    if (pillTimer.current) return;
+    pillTimer.current = setTimeout(() => setPill(text), SHOW_AFTER);
+  }
+
+  function clearPill() {
+    if (pillTimer.current) clearTimeout(pillTimer.current);
+    pillTimer.current = null;
+    setPill(null);
+  }
+
   function finish() {
     if (!running.current) return;
     running.current = false;
     stopTimers();
+    if (requests.current === 0) clearPill();
     setWidth(100);
     setTimeout(() => {
       setVisible(false);
@@ -37,6 +56,7 @@ function Bar() {
     setWidth(10);
     timer.current = setInterval(() => setWidth((value) => value + (90 - value) * 0.14), 140);
     safety.current = setTimeout(finish, 10000);
+    armPill("Loading…");
   }
 
   // the page changed: complete the bar
@@ -64,17 +84,43 @@ function Bar() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // a button sent a request to the server (save, send, upload...): show that something is happening
+  useEffect(() => {
+    const original = window.fetch;
+    window.fetch = async (input, init) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      const own = url.startsWith("/api/") || url.startsWith(`${window.location.origin}/api/`);
+      if (!own) return original(input, init);
+      requests.current += 1;
+      armPill("Working…");
+      try {
+        return await original(input, init);
+      } finally {
+        requests.current = Math.max(0, requests.current - 1);
+        if (requests.current === 0 && !running.current) clearPill();
+      }
+    };
+    return () => {
+      window.fetch = original;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[200] h-[3px]">
-      <div
-        style={{ width: `${width}%`, opacity: visible ? 1 : 0 }}
-        className="h-full rounded-r-full bg-gradient-to-r from-primary via-violet-500 to-accent shadow-[0_0_10px_hsl(var(--primary)/0.6)] transition-[width,opacity] duration-200 ease-out"
-      />
-    </div>
+    <>
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[200] h-[3px]">
+        <div style={{ width: `${width}%`, opacity: visible ? 1 : 0 }} className="h-full rounded-r-full bg-primary transition-[width,opacity] duration-200 ease-out" />
+      </div>
+      {pill && (
+        <div role="status" aria-live="polite" className="pointer-events-none fixed left-1/2 top-20 z-[200] flex -translate-x-1/2 items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm font-medium shadow-lg">
+          <Loader2 className="h-4 w-4 animate-spin text-primary" /> {pill}
+        </div>
+      )}
+    </>
   );
 }
 
-/** Thin progress line at the top of the page: starts on the click, ends when the new page is shown. */
+/** Feedback for every click: a progress line and a "Loading" pill when a page or an action takes more than a moment. */
 export function NavProgress() {
   return (
     <Suspense fallback={null}>

@@ -9,7 +9,7 @@ import type { PublicAd } from "@/types";
 
 const PAGE = 4;
 const price = (ad: PublicAd) => (ad.priceType === "contact" ? "Price on request" : priceLabel(ad.price, ad.priceType));
-const arrow = "grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm transition hover:scale-110 active:scale-95";
+const arrow = "grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm transition active:scale-95";
 
 /** The selected category's ads: a large preview, and the others as photo cards under their own heading. */
 export function CategoryRail({ ads, categoryName }: { ads: PublicAd[]; categoryName: string }) {
@@ -24,7 +24,7 @@ export function CategoryRail({ ads, categoryName }: { ads: PublicAd[]; categoryN
   const image = ad.images?.[0]?.url;
 
   return (
-    <section className={`mb-8 grid overflow-hidden rounded-3xl border bg-card shadow-soft ${many ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]" : "md:w-fit"}`}>
+    <section className={`mb-8 grid overflow-hidden rounded-2xl border bg-card shadow-soft ${many ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]" : "md:w-fit"}`}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={ad.id} initial={reduce ? false : { opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }} className="flex flex-col gap-4 p-3 sm:flex-row sm:items-center">
           <Link href={`/ad/${ad.slug}`} className="group block shrink-0 overflow-hidden rounded-2xl bg-muted sm:w-56">

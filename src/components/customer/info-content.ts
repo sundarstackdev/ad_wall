@@ -10,34 +10,50 @@ export type InfoDoc = {
   cta: { title: string; text: string; href: string; label: string };
 };
 
+/** Photos live in /public/info, so they load from the same server as the page. */
 export const PHOTO = {
-  town: "1529156069898-49953e39b3ac",
-  pros: "1621905251189-08b45d6a269e",
-  market: "1533900298318-6b8da08a523e",
-  phoneHand: "1423666639041-f56000c27a9a",
-  hands: "1582213782179-e0d53f98f2ca",
-  padlock: "1614064641938-3bbee52942c7",
-  handshake: "1521791136064-7986c2920216",
-  cafe: "1556157382-97eda2d62296",
-  friends: "1543269865-cbf427effbad",
-  counter: "1556742049-0cfed4f6a45d",
-  signing: "1450101499163-c8848c66ca85",
-  card: "1563013544-824ae1b704d3",
-  forms: "1554224155-6726b3ff858f",
-  mail: "1596526131083-e8c633c948d2",
-  typing: "1486312338219-ce68d2c6f44d",
-  servers: "1558494949-ef010cbdcc31",
-  phoneApps: "1512941937669-90a1b58e7e9c",
-  justice: "1589829545856-d10d557cf95f",
-  login: "1563986768609-322da13575f3",
-  posting: "1512428559087-560fa5ceab42",
-  writing: "1434030216411-0b793f4b4173",
-  planner: "1506784983877-45594efa4cbe",
-  speech: "1573167243872-43c6433b9d40",
-  telephone: "1534536281715-e28d76689b4d",
-  map: "1524661135-423995f22d0b",
+  town: "about",
+  pros: "pros",
+  market: "posting",
+  phoneHand: "phone",
+  hands: "handshake",
+  padlock: "privacy",
+  handshake: "handshake",
+  cafe: "planner",
+  friends: "handshake",
+  counter: "phone",
+  signing: "signing",
+  card: "typing",
+  forms: "writing",
+  mail: "planner",
+  typing: "typing",
+  servers: "handshake",
+  phoneApps: "phone",
+  justice: "signing",
+  login: "privacy",
+  posting: "posting",
+  writing: "writing",
+  planner: "planner",
+  speech: "typing",
+  telephone: "phone",
 };
-export const photoUrl = (id: string, width = 900) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&q=70`;
+export const photoUrl = (name: string) => `/info/${name}.jpg`;
+
+/** Credits for the photographs that need one (Wikimedia Commons, open licences). */
+export const PHOTO_CREDITS: Record<string, { title: string; creator: string; license: string; href: string }> = {
+  "about": {
+    "title": "Street photography in Pondicherry 02",
+    "creator": "Pinakpani",
+    "license": "CC BY-SA 4.0",
+    "href": "https://commons.wikimedia.org/wiki/File:Street_photography_in_Pondicherry_02.jpg"
+  },
+  "privacy": {
+    "title": "Solex 99 30 padlock with keys (DSCF2659)",
+    "creator": "Trougnouf",
+    "license": "by",
+    "href": "https://commons.wikimedia.org/w/index.php?curid=65582711"
+  },
+};
 
 const p = (t: string, d: string): Point => ({ t, d });
 
@@ -94,7 +110,7 @@ export const INFO: Record<"about" | "safety" | "privacy" | "terms", InfoDoc> = {
       { id: "use", icon: UserCheck, nav: "How we use it", title: "How we use it", photo: PHOTO.mail, body: "Information is used to run the service you asked for.", points: [p("Your account", "To sign you in and show your ads and messages."), p("Email", "Verification, password reset and buyer messages."), p("Review", "To check new ads and look into reports."), p("View counts", "To show which ads people look at.")] },
       { id: "cookies", icon: KeyRound, nav: "Cookies", title: "Cookies and your device", photo: PHOTO.typing, body: "We use a small amount of storage in your browser so the site behaves the way you expect.", points: [p("Staying signed in", "Cookies keep your session active."), p("Ad drafts", "An unfinished ad is saved on your own device."), p("Your control", "You can clear this from your browser at any time.")] },
       { id: "share", icon: Handshake, nav: "Sharing", title: "When information is shared", photo: PHOTO.servers, body: "A few outside services help us run Town Port. They receive what their job needs.", points: [p("Photo hosting", "An image service stores and delivers your pictures."), p("Email delivery", "An email service sends our messages to you."), p("Hosting", "The site and database run on cloud providers."), p("Legal duty", "We may share data when the law requires it.")] },
-      { id: "rights", icon: Mail, nav: "Your choices", title: "Your choices", photo: PHOTO.phoneApps, body: "You can change a lot yourself, and we can help with the rest.", points: [p("Edit", "Change your ads from your account."), p("Remove", "Delete ads you no longer want shown."), p("Hide your number", "Leave the phone option off when you post."), p("Ask us", "Write from the Contact page to correct or delete account data.")] },
+      { id: "rights", icon: Mail, nav: "Your choices", title: "Your choices", photo: PHOTO.phoneApps, body: "You can change a lot yourself, and we can help with the rest.", points: [p("Edit", "Change your ads from your account."), p("Remove", "Delete ads you no longer want shown."), p("Hide your number", "Leave the phone option off when you post."), p("Delete your account", "Use Account, then Settings, or write to us from the Contact page.")] },
     ],
     cta: { title: "A question about your data?", text: "Ask us what we hold and how to change it.", href: "/contact", label: "Contact us" },
   },
@@ -155,7 +171,7 @@ export const FAQ_GROUPS: { group: string; icon: LucideIcon; items: { question: s
   ] },
   { group: "Account", icon: LifeBuoy, items: [
     q("I forgot my password", "Use Forgot password on the login page and follow the link sent to your email."),
-    q("How do I delete my account data?", "Write to us from the Contact page using the email on your account."),
+    q("How do I delete my account?", "Open Account, then Settings, and use Delete account. You can also write to us from the Contact page using the email on your account."),
     q("Is my email shown to others?", "No. It is not displayed on public pages."),
   ] },
 ];

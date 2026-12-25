@@ -1,30 +1,51 @@
 "use client";
 
 import { useState } from "react";
+import { Loader2 } from "lucide-react";
 import { toast } from "@/components/shared/feedback";
+import { Dropdown } from "@/components/shared/dropdown";
 import { api } from "@/lib/client";
+
+const SUBJECTS = ["Help with my account", "Report a listing or person", "Local Pros question", "Advertising or business", "Suggestion or feedback", "Something else"];
+const input = "h-11 w-full rounded-lg border bg-card px-3 text-sm outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20";
 
 export function ContactForm() {
   const [pending, setPending] = useState(false);
+  const [subject, setSubject] = useState(SUBJECTS[0]);
   return (
-    <form className="space-y-3" onSubmit={async (event) => {
+    <form className="space-y-4" onSubmit={async (event) => {
       event.preventDefault();
       const form = event.currentTarget; // React clears currentTarget once we await
       setPending(true);
       const data = new FormData(form);
-      const result = await api("/api/contact", { method: "POST", body: JSON.stringify({ name: data.get("name"), email: data.get("email"), message: data.get("message"), website: data.get("website") }) });
+      // the subject leads the message, so the team sees what it is about without a new field on the server
+      const message = `Subject: ${subject}\n\n${String(data.get("message") || "")}`;
+      const result = await api("/api/contact", { method: "POST", body: JSON.stringify({ name: data.get("name"), email: data.get("email"), message, website: data.get("website") }) });
       setPending(false);
       if (!result.success) toast.error(result.message);
       else {
         toast.success(result.message);
         form.reset();
+        setSubject(SUBJECTS[0]);
       }
     }}>
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" />
-      <input name="name" required placeholder="Name" className="w-full rounded-xl border bg-card px-3 py-2" />
-      <input name="email" type="email" required placeholder="Email" className="w-full rounded-xl border bg-card px-3 py-2" />
-      <textarea name="message" required minLength={10} placeholder="How can we help?" className="min-h-32 w-full rounded-xl border bg-card px-3 py-2" />
-      <button disabled={pending} className="btn-shine bg-aurora w-full rounded-full px-5 py-3 text-sm font-semibold text-white shadow-glow transition active:scale-95 disabled:opacity-60 sm:w-auto">{pending ? "Sending…" : "Send"}</button>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block"><span className="mb-1.5 block text-sm font-medium">Your name <span className="text-danger">*</span></span><input name="name" required autoComplete="name" className={input} /></label>
+        <label className="block"><span className="mb-1.5 block text-sm font-medium">Email <span className="text-danger">*</span></span><input name="email" type="email" required autoComplete="email" className={input} /></label>
+      </div>
+      <div>
+        <span className="mb-1.5 block text-sm font-medium">What is this about?</span>
+        <Dropdown tall aria-label="What is this about?" value={subject} onChange={(event) => setSubject(event.target.value)}>
+          {SUBJECTS.map((item) => <option key={item}>{item}</option>)}
+        </Dropdown>
+      </div>
+      <label className="block">
+        <span className="mb-1.5 block text-sm font-medium">Message <span className="text-danger">*</span></span>
+        <textarea name="message" required minLength={10} placeholder="Tell us what happened. For a listing, paste its link." className={`${input} min-h-32 py-2.5`} />
+        <span className="mt-1 block text-xs text-muted-foreground">At least 10 characters. We reply by email.</span>
+      </label>
+      <button disabled={pending} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60 sm:w-auto">{pending && <Loader2 className="h-4 w-4 animate-spin" />}{pending ? "Sending…" : "Send message"}</button>
     </form>
   );
 }

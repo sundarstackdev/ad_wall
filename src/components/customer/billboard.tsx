@@ -42,7 +42,7 @@ export function Billboard({ ads }: { ads: PublicAd[] }) {
   // a shop window: the photo, its price ticket underneath, then the other ads waiting their turn
   return (
     <div
-      className="brand-band relative isolate overflow-hidden rounded-[2rem] border p-2.5 text-foreground shadow-[0_30px_60px_-35px_rgba(30,41,59,0.45)]"
+      className="brand-band relative isolate overflow-hidden rounded-2xl border p-2.5 text-foreground shadow-[0_30px_60px_-35px_rgba(30,41,59,0.45)]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -56,7 +56,7 @@ export function Billboard({ ads }: { ads: PublicAd[] }) {
       <span aria-hidden className="spot-glow spot-glow-cool" />
       <span aria-hidden className="auth-edge spot-edge" />
 
-      <div className="relative h-[17rem] overflow-hidden rounded-[1.5rem] bg-slate-900 text-white sm:h-[20rem]">
+      <div className="relative h-[17rem] overflow-hidden rounded-2xl bg-slate-900 text-white sm:h-[20rem]">
         <AnimatePresence initial={false}>
           <motion.div
             key={ad.id}

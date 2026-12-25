@@ -109,8 +109,8 @@ export function PayPanel({ id }: { id: string }) {
 
   return (
     <div className="mx-auto grid max-w-5xl gap-6 px-4 py-8 lg:grid-cols-[1fr_360px]">
-      <div className="neon-border rounded-3xl bg-card p-5 shadow-soft sm:p-7">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Step 2 of 2 · Approved</p>
+      <div className="neon-border rounded-2xl bg-card p-5 shadow-soft sm:p-7">
+        <p className="text-xs font-semibold text-accent">Step 2 of 2 · Approved</p>
         <h1 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl"><span className="text-gradient">Pay and publish</span></h1>
         <p className="mb-5 text-sm text-muted-foreground">Our team approved your ad. Pay to take it live{c.planName && c.planName !== "Standard" ? ` with the ${c.planName} promotion` : ""}.</p>
         <p className="mb-4 flex items-start gap-2 rounded-xl bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" /> This is a test payment gateway. No real money is charged. Use card 4242 4242 4242 4242, any future expiry and any CVV. A card ending 0002 is declined, to test failures.</p>
@@ -150,8 +150,8 @@ export function PayPanel({ id }: { id: string }) {
         <p className="mt-3 text-center text-xs text-muted-foreground">Card details are checked but never stored. Only the last 4 digits are kept on your invoice.</p>
       </div>
 
-      <aside className="h-fit space-y-4 rounded-3xl border bg-card p-5 shadow-soft lg:sticky lg:top-24">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Order summary</p>
+      <aside className="h-fit space-y-4 rounded-2xl border bg-card p-5 shadow-soft lg:sticky lg:top-24">
+        <p className="text-xs font-semibold text-muted-foreground">Order summary</p>
         <div className="overflow-hidden rounded-xl bg-muted">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {ad.images?.[0] ? <img src={ad.images[0].url} alt="" className="h-36 w-full object-cover" /> : <div className="h-36" />}

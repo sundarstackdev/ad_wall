@@ -60,7 +60,7 @@ export function ReviewsPanel({ adId, ownerId, slug }: { adId: string; ownerId?: 
   return (
     <section id="reviews" className="mt-10 scroll-mt-28">
       <h2 className="flex items-center gap-2 text-xl font-semibold"><MessageSquareQuote className="h-5 w-5 text-primary" /> Ratings & reviews</h2>
-      <div className="mt-4 grid gap-5 rounded-3xl border bg-card p-4 sm:grid-cols-[11rem_1fr] sm:p-5">
+      <div className="mt-4 grid gap-5 rounded-2xl border bg-card p-4 sm:grid-cols-[11rem_1fr] sm:p-5">
         <div className="text-center sm:border-r sm:pr-5">
           <p className="font-display text-5xl font-extrabold">{total ? data?.average.toFixed(1) : "–"}</p>
           <Stars value={data?.average || 0} size="h-5 w-5" className="mt-1" />
@@ -80,7 +80,7 @@ export function ReviewsPanel({ adId, ownerId, slug }: { adId: string; ownerId?: 
         </div>
       </div>
 
-      <div className="mt-4 rounded-3xl border bg-card p-4 sm:p-5">
+      <div className="mt-4 rounded-2xl border bg-card p-4 sm:p-5">
         {user === undefined ? null : isOwner ? (
           <p className="text-sm text-muted-foreground">This is your own listing. Customers can rate and review you here.</p>
         ) : !user ? (
@@ -90,7 +90,7 @@ export function ReviewsPanel({ adId, ownerId, slug }: { adId: string; ownerId?: 
             <p className="font-semibold">{data?.mine ? "Update your review" : "Rate this person"}</p>
             <div className="flex items-center gap-1" onMouseLeave={() => setHover(0)}>
               {[1, 2, 3, 4, 5].map((star) => (
-                <button key={star} type="button" aria-label={`${star} star${star > 1 ? "s" : ""}`} onMouseEnter={() => setHover(star)} onClick={() => setRating(star)} className="p-0.5 transition hover:scale-125">
+                <button key={star} type="button" aria-label={`${star} star${star > 1 ? "s" : ""}`} onMouseEnter={() => setHover(star)} onClick={() => setRating(star)} className="p-0.5 transition">
                   <Star className={`h-8 w-8 ${(hover || rating) >= star ? "fill-amber-400 text-amber-400" : "text-muted-foreground/40"}`} />
                 </button>
               ))}
