@@ -94,7 +94,7 @@ function CountUp({ value }: { value: number }) {
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [value]);
-  return <>{shown.toLocaleString()}</>;
+  return <>{shown.toLocaleString("en-IN")}</>;
 }
 
 function adTone(status: string): "good" | "wait" | "bad" | "muted" {
@@ -117,7 +117,7 @@ function lastDays(perDay: { date: string; count: number }[], n = 14) {
   const out: { date: string; label: string; count: number }[] = [];
   for (let i = n - 1; i >= 0; i -= 1) {
     const key = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
-    out.push({ date: key, label: new Date(`${key}T00:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" }), count: map.get(key) || 0 });
+    out.push({ date: key, label: new Date(`${key}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", day: "numeric", timeZone: "UTC" }), count: map.get(key) || 0 });
   }
   return out;
 }
@@ -155,7 +155,7 @@ export function DashboardPanel() {
   const axis = dark ? "#9aa3bf" : "#6b7692";
   const line = dark ? "#818cf8" : "#4f46e5";
   const tip = { background: dark ? "#141730" : "#ffffff", border: `1px solid ${dark ? "#323768" : "#d3d7ff"}`, borderRadius: 10, color: dark ? "#e5e7f5" : "#111827", fontSize: 12 };
-  const today = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  const today = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
 
   const days = data ? lastDays(data.perDay) : [];
   const total = data ? data.live + data.pending + data.rejected + data.expired : 0;

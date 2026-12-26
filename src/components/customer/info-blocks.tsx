@@ -82,7 +82,7 @@ export function Chapter({ section, flip }: { section: InfoSection; flip: boolean
       <div>
         <h2 className="font-display text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">{section.title}</h2>
         <p className="mt-3 text-base leading-8 text-muted-foreground">{section.body}</p>
-        <ul className="mt-5 divide-y border-y">
+        <ul className="mt-5 divide-y overflow-x-clip border-y">
           {section.points.map((point, index) => (
             <motion.li key={point.t} initial={reduce ? false : { opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.08, duration: 0.45 }} className="group flex gap-4 py-4">
               <span className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground"><ArrowRight className="h-3.5 w-3.5" /></span>

@@ -12,6 +12,7 @@ import { api } from "@/lib/client";
 import { TradeCover } from "@/components/customer/trade-cover";
 import { AREAS, TRADES } from "@/lib/trades";
 import { money } from "@/lib/pricing";
+import { NO_FILTERS, ProFilterBar, applyFilters, activeCount, type ProFilters } from "@/components/customer/pros-filters";
 
 const ICONS = TRADE_ICONS;
 
@@ -181,7 +182,7 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
   const [pos, setPos] = useState<{ lat: number; lng: number } | null>(null);
   const [posLabel, setPosLabel] = useState("");
   const [radius, setRadius] = useState(25);
-  const [topRated, setTopRated] = useState(false);
+  const [filters, setFilters] = useState<ProFilters>(NO_FILTERS);
   const [view, setView] = useState<"grid" | "list">("list");
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState("");
@@ -246,7 +247,7 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
   }
 
   const active = tradeOf(trade);
-  const sorted = topRated ? [...items].sort((a, b) => (b.ratingAvg || 0) - (a.ratingAvg || 0) || (b.ratingCount || 0) - (a.ratingCount || 0)) : items;
+  const sorted = applyFilters(items, filters, Boolean(pos));
   const nearItems = pos ? sorted.filter((pro) => pro.distanceKm !== null && pro.distanceKm <= radius) : sorted;
   const farItems = pos ? sorted.filter((pro) => pro.distanceKm === null || pro.distanceKm > radius) : [];
   return (
@@ -304,18 +305,24 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
       <div ref={listRef} className="min-w-0 scroll-mt-24">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
           <h2 className="font-display text-xl font-extrabold sm:text-2xl">{active ? `${active.name}s` : "Local pros"}{pos ? " near you" : ""}</h2>
-          <p className="text-sm text-muted-foreground">{loading ? "Searching…" : `${items.length} ${items.length === 1 ? "result" : "results"}${pos ? ", nearest first" : ""}`}</p>
+          <p className="text-sm text-muted-foreground">{loading ? "Searching…" : `${sorted.length} ${sorted.length === 1 ? "result" : "results"}${activeCount(filters) ? ` of ${items.length}` : ""}${pos && !filters.sort ? ", nearest first" : ""}`}</p>
         </div>
         <div className="mb-3 flex flex-wrap items-center gap-2">
           {active && <p className="mr-auto text-sm text-muted-foreground">{active.tip}</p>}
-          <button type="button" onClick={() => setTopRated((value) => !value)} className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${topRated ? "border-amber-400 bg-amber-400/15 text-amber-700 dark:text-amber-300" : "hover:border-primary/40"}`}><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> Top rated first</button>
           <div className="inline-flex rounded-full border p-1 text-xs font-bold">
             <button type="button" aria-pressed={view === "grid"} onClick={() => setView("grid")} className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 transition ${view === "grid" ? "bg-primary text-primary-foreground shadow-sm" : "hover:text-primary"}`}><LayoutGrid className="h-3.5 w-3.5" /> Grid</button>
             <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")} className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 transition ${view === "list" ? "bg-primary text-primary-foreground shadow-sm" : "hover:text-primary"}`}><List className="h-3.5 w-3.5" /> List</button>
           </div>
         </div>
+        {items.length > 0 && <ProFilterBar filters={filters} onChange={setFilters} near={Boolean(pos)} shown={sorted.length} total={items.length} />}
         <AnimatePresence mode="popLayout">
-          {items.length === 0 && !loading ? (
+          {sorted.length === 0 && items.length > 0 && !loading ? (
+            <motion.div key="nomatch" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-xl border border-dashed bg-card p-8 text-center">
+              <p className="font-display text-lg font-bold">No pros match these filters</p>
+              <p className="mt-1 text-sm text-muted-foreground">Try a lower experience or rating, or remove a filter.</p>
+              <button type="button" onClick={() => setFilters(NO_FILTERS)} className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Clear all filters</button>
+            </motion.div>
+          ) : items.length === 0 && !loading ? (
             <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-2xl border border-dashed bg-card p-8 text-center">
               <p className="font-display text-lg font-bold">No {active ? active.name.toLowerCase() : "pros"} listed here yet</p>
               <p className="mt-1 text-sm text-muted-foreground">Are you one? Be the first to list yourself, it is free.</p>
