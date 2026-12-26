@@ -5,13 +5,12 @@ import { ArrowUpRight } from "lucide-react";
 import { CategoryExplorer } from "@/components/customer/category-explorer";
 import { HomeHero } from "@/components/customer/home-hero";
 import { Reveal } from "@/components/customer/reveal";
-import { MostViewed } from "@/components/customer/most-viewed";
 import { LocalProsSection } from "@/components/customer/local-pros-section";
 import type { PublicAd } from "@/types";
 
 const columnOrder = ["vehicles", "for-rent", "pets", "items-for-sale", "services", "real-estate", "community", "jobs"];
 
-type Category = { name: string; slug: string; icon: string };
+type Category = { name: string; slug: string; icon: string; iconImage?: string; image?: string };
 type Sub = { name: string; slug: string };
 
 export function HomeDirectory({ categories, subsByCategory, ads = [] }: { categories: Category[]; subsByCategory: Record<string, Sub[]>; ads?: PublicAd[] }) {
@@ -27,7 +26,7 @@ export function HomeDirectory({ categories, subsByCategory, ads = [] }: { catego
 
   return (
     <div className="home-wash pb-4">
-      <HomeHero categories={ordered.map((item) => ({ name: item.name, slug: item.slug }))} subsByCategory={subsByCategory} ads={byViews} />
+      <HomeHero categories={ordered.map((item) => ({ name: item.name, slug: item.slug, iconImage: item.iconImage }))} subsByCategory={subsByCategory} ads={byViews} />
 
       <section className="mx-auto mt-10 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
         <Reveal>
@@ -38,8 +37,6 @@ export function HomeDirectory({ categories, subsByCategory, ads = [] }: { catego
         </Reveal>
         <CategoryExplorer categories={ordered} subsByCategory={subsByCategory} />
       </section>
-
-      <MostViewed ads={byViews} />
 
       <LocalProsSection />
 

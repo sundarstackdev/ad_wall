@@ -16,6 +16,8 @@ export const masterRegistry = {
       name: text,
       slug: z.string().trim().optional(),
       icon: z.string().trim().default("Tag"),
+      iconImage: z.string().trim().max(600).default(""),
+      image: z.string().trim().max(600).default(""),
       order: z.coerce.number().default(0),
       isActive: z.boolean().default(true),
     }),

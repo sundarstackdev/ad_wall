@@ -53,6 +53,7 @@ const AuditSchema = new Schema(
   },
   { timestamps: { createdAt: true, updatedAt: false } },
 );
+AuditSchema.index({ createdAt: -1 });
 
 const RefreshSchema = new Schema(
   {

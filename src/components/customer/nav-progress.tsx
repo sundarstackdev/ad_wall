@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { RingSpinner } from "@/components/shared/ring-spinner";
 
 const SHOW_AFTER = 200; // ms: quick actions never flash a loader
 
@@ -113,7 +113,7 @@ function Bar() {
       </div>
       {pill && (
         <div role="status" aria-live="polite" className="pointer-events-none fixed left-1/2 top-20 z-[200] flex -translate-x-1/2 items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm font-medium shadow-lg">
-          <Loader2 className="h-4 w-4 animate-spin text-primary" /> {pill}
+          <RingSpinner className="h-5 w-5 text-primary" dotClassName="bg-[#e8620c]" /> {pill}
         </div>
       )}
     </>

@@ -47,6 +47,7 @@ const config: Config = {
         glow: "0 1px 2px rgba(15, 23, 42, 0.18)",
       },
       keyframes: {
+        stepshine: { "0%": { transform: "translateX(-100%)" }, "100%": { transform: "translateX(300%)" } },
         float: { "0%,100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-14px)" } },
         drift: { "0%,100%": { transform: "translate3d(0,0,0) scale(1)" }, "50%": { transform: "translate3d(30px,-24px,0) scale(1.12)" } },
         gradientShift: { "0%,100%": { backgroundPosition: "0% 50%" }, "50%": { backgroundPosition: "100% 50%" } },

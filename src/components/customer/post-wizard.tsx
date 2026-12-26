@@ -4,7 +4,7 @@ import { PAID_ADS } from "@/lib/features";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Check, ChevronLeft, ChevronRight, ImagePlus, Loader2, MapPin, Trash2 } from "lucide-react";
+import { AlertCircle, Check, ChevronLeft, ChevronRight, ImagePlus, MapPin, Trash2 } from "lucide-react";
 import { toast } from "@/components/shared/feedback";
 import { api, priceLabel } from "@/lib/client";
 import type { FieldDef, PublicAd, SessionUser } from "@/types";
@@ -13,6 +13,7 @@ import { Dropdown } from "@/components/shared/dropdown";
 import { AdLoader } from "@/components/shared/ad-loader";
 import { PlacementStep, QuoteCard, emptyCampaign, quoteFor, type CampaignDraft } from "@/components/customer/placement-step";
 import { MEDIA_LABEL, money, type AdMasters } from "@/lib/pricing";
+import { RingSpinner } from "@/components/shared/ring-spinner";
 
 const MapPicker = dynamic(() => import("@/components/shared/map-picker").then((mod) => mod.MapPicker), { ssr: false, loading: () => <div className="h-72 animate-pulse rounded-lg bg-muted" /> });
 
@@ -380,23 +381,33 @@ export function PostWizard({ editId, trade }: { editId?: string; trade?: string 
 
         {!user.emailVerified && <p className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">Verify your email before this ad can be submitted. <a className="font-medium underline" href="/verify-email">Resend verification</a></p>}
 
-        <ol className="mb-5 grid gap-1.5 [grid-template-columns:var(--m)] sm:gap-2 sm:[grid-template-columns:var(--d)]" style={{ "--m": steps.map((_, i) => (i === index ? "3fr" : "1fr")).join(" "), "--d": `repeat(${steps.length}, minmax(0, 1fr))` } as React.CSSProperties}>
+        <ol className="mb-6 flex" aria-label="Progress">
           {steps.map((item, i) => {
             const done = i < index;
             const now = i === index;
+            const last = i === steps.length - 1;
             return (
-              <li key={item.key}>
-                <button type="button" disabled={i > index} onClick={() => i < index && go(i)} aria-current={now ? "step" : undefined} className="group block w-full text-left disabled:cursor-default">
-                  <span className={`block h-1.5 rounded-full transition-colors ${now || done ? "bg-primary" : "bg-muted"} ${done ? "group-hover:bg-primary/70" : ""}`} />
-                  <span className={`mt-2 flex items-center gap-1 text-xs sm:text-sm ${now ? "font-semibold text-foreground" : done ? "font-medium text-primary" : "text-muted-foreground"}`}>
-                    {done ? <Check className="h-3.5 w-3.5 shrink-0" /> : <span className="shrink-0 tabular-nums">{i + 1}.</span>}
-                    <span className={`truncate ${now ? "" : "hidden sm:inline"}`}>{item.label}</span>
+              <li key={item.key} className={last ? "shrink-0" : "min-w-0 flex-1"}>
+                <button type="button" disabled={i > index} onClick={() => i < index && go(i)} aria-current={now ? "step" : undefined} className="group flex w-full items-center text-left disabled:cursor-default">
+                  <span className="relative grid h-8 w-8 shrink-0 place-items-center">
+                    {now && <span aria-hidden className="absolute inset-0 rounded-full bg-primary/25 motion-safe:animate-ping [animation-duration:2s]" />}
+                    <span className={`relative grid h-8 w-8 place-items-center rounded-full text-xs font-bold transition-all duration-500 ${done ? "scale-100 bg-primary text-primary-foreground group-hover:bg-primary/80" : now ? "scale-110 bg-primary text-primary-foreground shadow-md shadow-primary/30" : "border-2 bg-card text-muted-foreground"}`}>
+                      {done ? <Check className="h-4 w-4" strokeWidth={3} /> : i + 1}
+                    </span>
                   </span>
+                  {!last && (
+                    <span aria-hidden className="relative mx-2 h-1 min-w-4 flex-1 overflow-hidden rounded-full bg-muted">
+                      <span className={`absolute inset-0 origin-left rounded-full bg-primary transition-transform duration-700 ease-out ${done ? "scale-x-100" : now ? "scale-x-[0.18]" : "scale-x-0"}`} />
+                      {now && <span className="absolute inset-y-0 left-0 w-1/3 rounded-full bg-gradient-to-r from-transparent via-white/60 to-transparent motion-safe:animate-[stepshine_1.8s_ease-in-out_infinite]" />}
+                    </span>
+                  )}
                 </button>
+                <span className={`mt-1.5 block truncate pr-2 text-xs sm:text-sm ${now ? "font-semibold text-foreground" : done ? "font-medium text-primary" : "text-muted-foreground"} max-sm:hidden`}>{item.label}</span>
               </li>
             );
           })}
         </ol>
+        <p className="-mt-3 mb-4 text-sm font-semibold sm:hidden">Step {index + 1} of {steps.length}: {current.label}</p>
 
         <p className="mb-4 text-sm text-muted-foreground">{current.hint}</p>
 
@@ -452,7 +463,14 @@ export function PostWizard({ editId, trade }: { editId?: string; trade?: string 
               </div>
               {fields.length > 0 && (
                 <div className="grid gap-4 border-t pt-4 sm:grid-cols-2">
-                  {fields.map((field) => field.type === "select" ? (
+                  {fields.map((field) => field.key === "year" && field.type === "number" ? (
+                    <Field key={field.key} label={field.label} required={field.required}>
+                      <Dropdown tall searchable searchPlaceholder="Type a year, e.g. 2019" aria-label={field.label} placeholder="Select or type a year" value={draft.attributes[field.key] || ""} onChange={(event) => patch({ attributes: { ...draft.attributes, [field.key]: event.target.value } })}>
+                        <option value="">Select or type a year</option>
+                        {Array.from({ length: new Date().getFullYear() + 1 - 1950 + 1 }, (_, i) => String(new Date().getFullYear() + 1 - i)).map((year) => <option key={year}>{year}</option>)}
+                      </Dropdown>
+                    </Field>
+                  ) : field.type === "select" ? (
                     <Field key={field.key} label={field.label} required={field.required}>
                       <Dropdown tall aria-label={field.label} placeholder="Select" value={draft.attributes[field.key] || ""} onChange={(event) => patch({ attributes: { ...draft.attributes, [field.key]: event.target.value } })}>
                         <option value="">Select</option>
@@ -472,7 +490,7 @@ export function PostWizard({ editId, trade }: { editId?: string; trade?: string 
           {current.key === "photos" && (
             <div>
               <label className="flex cursor-pointer flex-col items-center gap-1.5 rounded-lg border border-dashed px-4 py-8 text-center transition hover:border-primary hover:bg-muted/50" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); uploadFiles(event.dataTransfer.files); }}>
-                {uploading ? <Loader2 className="h-6 w-6 animate-spin text-primary" /> : <ImagePlus className="h-6 w-6 text-muted-foreground" />}
+                {uploading ? <RingSpinner className="h-6 w-6 text-primary" /> : <ImagePlus className="h-6 w-6 text-muted-foreground" />}
                 <span className="text-sm font-medium">{uploading ? "Uploading…" : "Add photos"}</span>
                 <span className="text-xs text-muted-foreground">Click to browse or drop files here. JPG, PNG or WebP, up to 5 photos of 5 MB each.</span>
                 <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(event) => event.target.files && uploadFiles(event.target.files)} />
@@ -618,7 +636,7 @@ export function PostWizard({ editId, trade }: { editId?: string; trade?: string 
           {index < steps.length - 1 ? (
             <button type="button" className="inline-flex items-center gap-1 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90" onClick={() => go(index + 1)}>Continue <ChevronRight className="h-4 w-4" /></button>
           ) : (
-            <button type="button" disabled={pending} className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60" onClick={submit}>{pending && <Loader2 className="h-4 w-4 animate-spin" />}{pending ? "Submitting…" : editId ? "Save changes" : "Submit ad"}</button>
+            <button type="button" disabled={pending} className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60" onClick={submit}>{pending && <RingSpinner className="h-4 w-4" />}{pending ? "Submitting…" : editId ? "Save changes" : "Submit ad"}</button>
           )}
         </div>
       </div>

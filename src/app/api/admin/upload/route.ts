@@ -12,11 +12,13 @@ export async function POST(req: Request) {
   const form = await req.formData();
   const file = form.get("file");
   if (!(file instanceof File)) return fail("Choose an image", 400);
+  const folderName = String(form.get("folder") || "spaces");
+  const folder = ["spaces", "categories"].includes(folderName) ? folderName : "spaces";
   const buffer = Buffer.from(await file.arrayBuffer());
   const problem = inspectImage(file, buffer);
   if (problem) return fail(problem, 400);
   try {
-    return ok("Uploaded", await storeImage(buffer, file.type, "townport/spaces", new URL(req.url).origin));
+    return ok("Uploaded", await storeImage(buffer, file.type, `townport/${folder}`, new URL(req.url).origin));
   } catch (error) {
     return fail(error instanceof Error ? error.message : "Upload failed", 500);
   }

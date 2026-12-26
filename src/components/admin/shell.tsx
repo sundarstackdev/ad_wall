@@ -37,6 +37,7 @@ import { api } from "@/lib/client";
 import { BrandIcon, BrandLogo } from "@/components/shared/brand-logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import type { SessionUser } from "@/types";
+import { PAID_ADS } from "@/lib/features";
 
 type Leaf = { href: string; label: string };
 type Tone = "indigo" | "orange" | "emerald" | "violet" | "sky" | "rose";
@@ -55,7 +56,7 @@ function IconTile({ tone, active, children }: { tone: Tone; active?: boolean; ch
   return <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${active ? "bg-white/20 text-white" : TONES[tone]}`}>{children}</span>;
 }
 
-const NAV: Item[] = [
+const ALL_NAV: Item[] = [
   { label: "Dashboard", tone: "indigo", icon: <LayoutDashboard className="h-[18px] w-[18px]" />, href: "/admin" },
   {
     label: "Marketplace",
@@ -115,6 +116,8 @@ const NAV: Item[] = [
     ],
   },
 ];
+// Paid advertising is switched off, so its masters (spaces, sizes, durations, plans, payments) stay out of the menu.
+const NAV: Item[] = PAID_ADS ? ALL_NAV : ALL_NAV.filter((item) => item.label !== "Advertising");
 
 const LEAF_ICONS: Record<string, ReactNode> = {
   "/admin/moderation": <ShieldCheck className="h-3.5 w-3.5" />,
@@ -142,7 +145,7 @@ const LEAF_ICONS: Record<string, ReactNode> = {
 };
 
 const ACTIVE = "bg-harbor-600 text-white font-semibold shadow-[0_8px_18px_-8px_rgba(79,70,229,0.65)]";
-const IDLE = "text-inkstone/80 hover:bg-harbor-50 hover:text-brand";
+const IDLE = "bg-surface/75 text-inkstone backdrop-blur-sm hover:bg-surface/95 hover:text-brand";
 const OPEN = "bg-harbor-50 text-brand";
 const SOFT = "bg-harbor-100 text-brand font-semibold";
 
@@ -238,7 +241,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         } ${collapsed ? "md:w-20" : ""}`}
       >
-        <div className="flex h-[108px] shrink-0 flex-col items-center justify-center gap-2 border-b border-harbor-100 px-4">
+        {/* the Pondicherry street picture sits behind the menu; a surface-coloured veil keeps every label easy to read */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -inset-1 scale-105 bg-cover bg-top blur-[2px]" style={{ backgroundImage: "url(/admin-menu-bg.webp)" }} />
+          <div className="absolute inset-0 bg-slate-900/30" />
+        </div>
+        <div className="relative shrink-0 p-3">
+         <div className="flex h-[88px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-white px-4 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.5)]">
           <Link href="/admin" className={`flex items-center justify-center ${collapsed ? "md:hidden" : ""}`} aria-label="Town Port admin">
             <BrandLogo priority />
           </Link>
@@ -246,6 +255,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <Link href="/admin" className={collapsed ? "hidden md:block" : "hidden"} aria-label="Town Port admin">
             <BrandIcon />
           </Link>
+         </div>
         </div>
 
         <button
@@ -257,7 +267,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <ChevronLeft className={`h-3.5 w-3.5 transition-transform duration-300 ${collapsed ? "rotate-180" : ""}`} />
         </button>
 
-        <nav className="admin-scroll flex-1 space-y-1 overflow-y-auto px-3 py-4">
+        <nav className="admin-scroll relative flex-1 space-y-1 overflow-y-auto px-3 py-4">
           {NAV.map((item) =>
             item.children ? (
               <NavGroup key={item.label} item={item} collapsed={collapsed} pathname={pathname} onNavigate={() => setMobileOpen(false)} onExpand={() => setCollapsed(false)} />
@@ -267,27 +277,27 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           )}
         </nav>
 
-        <div className={`border-t border-harbor-100 px-5 py-4 text-[11px] font-medium text-inkmute ${collapsed ? "md:hidden" : ""}`}>
-          Town Port &copy; {new Date().getFullYear()}
+        <div className={`relative px-3 pb-3 ${collapsed ? "md:hidden" : ""}`}>
+          <div className="rounded-xl bg-surface/75 px-3 py-2 text-[11px] font-medium text-inkstone backdrop-blur-sm">Town Port &copy; {new Date().getFullYear()}</div>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="relative z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-harbor-100 bg-surface/90 px-4 backdrop-blur sm:px-6">
+        <header className="relative z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-[#1c2559] px-4 shadow-[0_6px_18px_-10px_rgba(15,23,60,0.6)] sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <button type="button" onClick={() => setMobileOpen(true)} aria-label="Open menu" className="-ml-1 flex h-9 w-9 items-center justify-center rounded-lg text-inkstone transition-colors hover:bg-harbor-50 hover:text-brand md:hidden">
+            <button type="button" onClick={() => setMobileOpen(true)} aria-label="Open menu" className="-ml-1 flex h-9 w-9 items-center justify-center rounded-lg text-white transition-colors hover:bg-white/10 md:hidden">
               <Menu className="h-5 w-5" />
             </button>
-            <p className="hidden truncate text-[13px] font-semibold tracking-[0.1em] text-inkmute sm:block">Town Port Admin</p>
+            <p className="hidden truncate text-[13px] font-semibold tracking-[0.1em] text-white/80 sm:block">Town Port Admin</p>
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <div className="relative" ref={menuRef}>
-              <button type="button" onClick={() => setMenu((value) => !value)} className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-1 transition-colors hover:bg-harbor-50 sm:pr-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-harbor-600 text-[12px] font-semibold text-white">{initials(user?.name)}</span>
+              <button type="button" onClick={() => setMenu((value) => !value)} className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-1 transition-colors hover:bg-white/10 sm:pr-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-500 text-[12px] font-semibold text-white">{initials(user?.name)}</span>
                 <span className="hidden text-left lg:block">
-                  <span className="block max-w-[140px] truncate text-[13px] font-semibold leading-tight text-inkstone">{user?.name || "Admin"}</span>
-                  <span className="block text-[11px] leading-tight text-inkmute">{roleLabel(user?.role)}</span>
+                  <span className="block max-w-[140px] truncate text-[13px] font-semibold leading-tight text-white">{user?.name || "Admin"}</span>
+                  <span className="block text-[11px] leading-tight text-white/70">{roleLabel(user?.role)}</span>
                 </span>
               </button>
               <AnimatePresence>
@@ -370,7 +380,7 @@ function NavGroup({ item, collapsed, pathname, onNavigate, onExpand }: { item: I
                 const active = pathname === child.href;
                 return (
                   <li key={child.href} className="list-none">
-                    <Link href={child.href} onClick={onNavigate} className={`flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] transition duration-200 ${active ? SOFT : "font-medium text-inkstone/75 hover:bg-harbor-50 hover:text-brand"}`}>
+                    <Link href={child.href} onClick={onNavigate} className={`flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] transition duration-200 ${active ? SOFT : "bg-surface/75 font-medium text-inkstone backdrop-blur-sm hover:bg-surface/95 hover:text-brand"}`}>
                       <span className="shrink-0 opacity-80">{LEAF_ICONS[child.href]}</span>
                       {child.label}
                     </Link>

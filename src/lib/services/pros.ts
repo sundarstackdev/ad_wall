@@ -23,6 +23,11 @@ async function prosCategory() {
 
 /** Live service people, nearest first when the visitor's position is known. */
 export async function listPros(query: ProQuery) {
+  const key = `pros:${query.trade || ""}:${(query.q || "").trim().toLowerCase()}:${query.lat?.toFixed(3) ?? ""}:${query.lng?.toFixed(3) ?? ""}:${query.limit || 60}`;
+  return cached(key, 20_000, () => listProsUncached(query));
+}
+
+async function listProsUncached(query: ProQuery) {
   await dbConnect();
   const category = await prosCategory();
   if (!category) return { items: [], total: 0, located: false };

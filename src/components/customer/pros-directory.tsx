@@ -4,7 +4,7 @@ import { Dropdown, DropdownOption } from "@/components/shared/dropdown";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, BadgeCheck, Clock, LayoutGrid, List, Crosshair, Loader2, MapPin, Phone, Search, Sparkles, Star, Wallet, Wrench, X } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Clock, LayoutGrid, List, Crosshair, MapPin, Phone, Search, Sparkles, Star, Wallet, Wrench, X } from "lucide-react";
 import { Stars } from "@/components/customer/stars";
 import { WhatsAppIcon } from "@/components/shared/whatsapp-icon";
 import { TRADE_ICONS } from "@/components/customer/trade-icons";
@@ -13,6 +13,7 @@ import { TradeCover } from "@/components/customer/trade-cover";
 import { AREAS, TRADES } from "@/lib/trades";
 import { money } from "@/lib/pricing";
 import { NO_FILTERS, ProFilterBar, applyFilters, activeCount, type ProFilters } from "@/components/customer/pros-filters";
+import { RingSpinner } from "@/components/shared/ring-spinner";
 
 const ICONS = TRADE_ICONS;
 
@@ -285,7 +286,7 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
             </div>
           </div>
           <button type="button" onClick={locate} disabled={locating} className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold ${pos ? "bg-emerald-500 text-white" : "bg-primary text-primary-foreground"}`}>
-            {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crosshair className="h-4 w-4" />} {pos ? "Location on" : "Find near me"}
+            {locating ? <RingSpinner className="h-4 w-4" /> : <Crosshair className="h-4 w-4" />} {pos ? "Location on" : "Find near me"}
           </button>
         </div>
         {geoError && !pos && <p className="mt-2 px-2 text-xs font-medium text-danger">{geoError}</p>}

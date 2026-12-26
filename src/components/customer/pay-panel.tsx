@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Banknote, CheckCircle2, CreditCard, Landmark, Loader2, Lock, ShieldCheck, Smartphone } from "lucide-react";
+import { Banknote, CheckCircle2, CreditCard, Landmark, Lock, ShieldCheck, Smartphone } from "lucide-react";
 import { toast } from "@/components/shared/feedback";
 import { api } from "@/lib/client";
 import { AdLoader } from "@/components/shared/ad-loader";
 import { MEDIA_LABEL, money } from "@/lib/pricing";
 import type { PublicAd } from "@/types";
+import { RingSpinner } from "@/components/shared/ring-spinner";
 
 type Method = "card" | "upi" | "netbanking";
 type Done = { invoiceNo: string; amount: number; slug: string; id: string };
@@ -144,7 +145,7 @@ export function PayPanel({ id }: { id: string }) {
         </div>
 
         <button type="button" disabled={busy} onClick={pay} className="btn-shine mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-aurora px-6 py-3 font-semibold text-white shadow-glow disabled:opacity-60">
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
+          {busy ? <RingSpinner className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
           {busy ? "Processing…" : `Pay ${money(c.total || 0)} and publish`}
         </button>
         <p className="mt-3 text-center text-xs text-muted-foreground">Card details are checked but never stored. Only the last 4 digits are kept on your invoice.</p>

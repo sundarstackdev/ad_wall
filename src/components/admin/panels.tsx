@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "@/components/shared/feedback";
+import { CreateAdModal } from "@/components/admin/create-ad";
+import { ImageUpload } from "@/components/admin/image-upload";
 import Link from "next/link";
 import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useTheme } from "next-themes";
@@ -331,6 +333,7 @@ export function AdsPanel({ pendingOnly = false }: { pendingOnly?: boolean }) {
   const [pageSize, setPageSize] = useState(10);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [viewId, setViewId] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
   const query = `/api/admin/ads?q=${encodeURIComponent(queryText)}&status=${status}&category=${encodeURIComponent(category)}&page=${page}&limit=${pageSize}`;
   const { data, loading, reload } = useLoad<{ items: Row[]; total: number; page: number; pages: number }>(query);
 
@@ -350,7 +353,8 @@ export function AdsPanel({ pendingOnly = false }: { pendingOnly?: boolean }) {
   const items = data?.items || [];
   return (
     <div className="space-y-3">
-      <PageHeader title={pendingOnly ? "Moderation queue" : "Ads"} subtitle={pendingOnly ? "Listings waiting for a decision." : "Every listing on the marketplace."} />
+      <PageHeader title={pendingOnly ? "Moderation queue" : "Ads"} subtitle={pendingOnly ? "Listings waiting for a decision." : "Every listing on the marketplace."} actions={<AddButton onClick={() => setCreating(true)}>Create ad</AddButton>} />
+      <CreateAdModal open={creating} onClose={() => setCreating(false)} onDone={reload} />
       <div className="flex flex-wrap items-center gap-2">
         <SearchBox value={q} onChange={(value) => { setQ(value); setPage(1); }} placeholder="Search title or ad number" />
         {!pendingOnly && (
@@ -638,7 +642,7 @@ export function StaffPanel() {
 
 type CustomField = { key: string; label: string; type: "text" | "number" | "select"; options: string; required: boolean; filterable: boolean };
 type MasterForm = {
-  name: string; icon: string; order: string; isActive: boolean; category: string; slug: string;
+  name: string; icon: string; iconImage: string; image: string; order: string; isActive: boolean; category: string; slug: string;
   country: string; state: string; city: string; zip: string; lat: string; lng: string;
   word: string; label: string; days: string; isDefault: boolean; key: string;
   title: string; content: string; question: string; answer: string; fields: CustomField[];
@@ -652,7 +656,7 @@ const NOUNS: Record<string, string> = {
 
 function blankForm(): MasterForm {
   return {
-    name: "", icon: "Tag", order: "0", isActive: true, category: "", slug: "",
+    name: "", icon: "Tag", iconImage: "", image: "", order: "0", isActive: true, category: "", slug: "",
     country: "", state: "", city: "", zip: "", lat: "0", lng: "0",
     word: "", label: "", days: "7", isDefault: false, key: "",
     title: "", content: "", question: "", answer: "", fields: [],
@@ -671,6 +675,8 @@ function formFrom(item: Row): MasterForm {
     ...blankForm(),
     name: String(item.name || ""),
     icon: String(item.icon || "Tag"),
+    iconImage: String(item.iconImage || ""),
+    image: String(item.image || ""),
     order: String(item.order ?? 0),
     isActive: item.isActive !== false,
     category: categoryId(item),
@@ -714,7 +720,7 @@ function payload(resource: string, form: MasterForm) {
       required: field.required,
       filterable: field.filterable,
     }));
-  if (resource === "categories") return { name: form.name, icon: form.icon || "Tag", order, isActive: form.isActive, ...(slug ? { slug } : {}) };
+  if (resource === "categories") return { name: form.name, icon: form.icon || "Tag", iconImage: form.iconImage, image: form.image, order, isActive: form.isActive, ...(slug ? { slug } : {}) };
   if (resource === "subcategories") return { category: form.category, name: form.name, order, isActive: form.isActive, fields, ...(slug ? { slug } : {}) };
   if (resource === "locations") return { country: form.country, state: form.state, city: form.city, zip: form.zip, lat: Number(form.lat || 0), lng: Number(form.lng || 0), isActive: form.isActive, ...(slug ? { slug } : {}) };
   if (resource === "keywords") return { word: form.word, isActive: form.isActive };
@@ -855,7 +861,9 @@ export function MasterPanel({ resource, title }: { resource: string; title: stri
             {resource === "categories" && (
               <>
                 <TextField label="Name" required value={form.name} onChange={(event) => setForm({ name: event.target.value })} />
-                <TextField label="Icon" value={form.icon} onChange={(event) => setForm({ icon: event.target.value })} hint="Lucide icon name, for example Tag." />
+                <TextField label="Icon name" value={form.icon} onChange={(event) => setForm({ icon: event.target.value })} hint="Used when no icon image is uploaded. Lucide icon name, for example Tag." />
+                <ImageUpload label="Icon image" shape="square" value={form.iconImage} onChange={(url) => setForm({ iconImage: url })} hint="Small square icon (PNG with a clear background works best). Shown in the category list on the home page." />
+                <ImageUpload label="Cover photo" value={form.image} onChange={(url) => setForm({ image: url })} hint="Wide photo shown beside the category list on the home page. Leave empty to use the default picture." />
                 <TextField label="Order" type="number" value={form.order} onChange={(event) => setForm({ order: event.target.value })} />
                 <CheckRow label="Active" checked={form.isActive} onChange={(checked) => setForm({ isActive: checked })} />
               </>
@@ -985,7 +993,14 @@ function masterColumns(resource: string): { key: string; label: string; render: 
   if (resource === "categories") {
     return [
       { key: "name", label: "Name", render: (item) => <span className="font-semibold">{String(item.name || "")}</span> },
-      { key: "icon", label: "Icon", render: (item) => String(item.icon || "") },
+      { key: "icon", label: "Icon", render: (item) => item.iconImage ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={String(item.iconImage)} alt="" className="h-8 w-8 rounded-md border border-harbor-200 bg-white object-contain p-0.5" />
+      ) : <span className="text-inkmute">{String(item.icon || "")}</span> },
+      { key: "image", label: "Cover photo", render: (item) => item.image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={String(item.image)} alt="" loading="lazy" className="h-10 w-16 rounded-md border border-harbor-200 object-cover" />
+      ) : <span className="text-inkmute">None</span> },
       { key: "order", label: "Order", render: (item) => String(item.order ?? 0) },
     ];
   }

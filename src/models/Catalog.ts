@@ -17,6 +17,9 @@ const CategorySchema = new Schema(
     name: { type: String, required: true, trim: true },
     slug: { type: String, required: true, unique: true, index: true },
     icon: { type: String, default: "Tag" },
+    // optional uploaded pictures: a small icon for lists and a cover photo for the home page
+    iconImage: { type: String, default: "" },
+    image: { type: String, default: "" },
     order: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true },
   },

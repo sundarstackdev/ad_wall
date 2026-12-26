@@ -11,7 +11,7 @@ import { ArrowRight, BadgeCheck, LayoutGrid, Search, ShieldCheck, Zap } from "lu
 const HINTS = ["2 BHK flat for rent", "used Honda Activa", "plumber near me", "part time jobs", "puppies for sale", "wedding photographer"];
 const words = ["Cars", "Homes", "Jobs", "Pets", "Gigs", "Deals"];
 
-export function HomeHero({ categories, subsByCategory, ads = [] }: { categories: { name: string; slug: string }[]; subsByCategory: Record<string, { name: string; slug: string }[]>; ads?: PublicAd[] }) {
+export function HomeHero({ categories, subsByCategory, ads = [] }: { categories: { name: string; slug: string; iconImage?: string }[]; subsByCategory: Record<string, { name: string; slug: string }[]>; ads?: PublicAd[] }) {
   const reduce = useReducedMotion();
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -100,7 +100,7 @@ export function HomeHero({ categories, subsByCategory, ads = [] }: { categories:
                 </div>
 
                 <div className="mt-3 flex flex-wrap gap-1.5 sm:gap-2">
-                  {[{ slug: "", name: "All categories", Icon: LayoutGrid, text: "" }, ...categories.map((item) => ({ slug: item.slug, name: item.name, Icon: lookOf(item.slug).icon, text: lookOf(item.slug).text }))].map(({ slug, name, Icon, text }, index) => {
+                  {[{ slug: "", name: "All categories", iconImage: "", Icon: LayoutGrid, text: "" }, ...categories.map((item) => ({ slug: item.slug, name: item.name, iconImage: item.iconImage || "", Icon: lookOf(item.slug).icon, text: lookOf(item.slug).text }))].map(({ slug, name, Icon, text, iconImage }, index) => {
                     const on = category === slug;
                     return (
                       <motion.button
@@ -114,7 +114,7 @@ export function HomeHero({ categories, subsByCategory, ads = [] }: { categories:
                         className={`relative inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors ${on ? "border-transparent text-white" : "bg-background hover:border-primary/50 hover:text-primary"}`}
                       >
                         {on && <motion.span layoutId="hero-chip" transition={{ type: "spring", stiffness: 420, damping: 32 }} className="bg-aurora absolute inset-0 rounded-full shadow-md" />}
-                        <span className="relative inline-flex items-center gap-1.5"><Icon className={`h-3.5 w-3.5 ${on ? "" : text}`} /> {name}</span>
+                        <span className="relative inline-flex items-center gap-1.5">{iconImage ? <img src={iconImage} alt="" className="h-4 w-4 rounded-sm bg-white object-contain" /> : <Icon className={`h-3.5 w-3.5 ${on ? "" : text}`} />} {name}</span>
                       </motion.button>
                     );
                   })}

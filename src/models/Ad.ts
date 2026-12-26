@@ -78,6 +78,15 @@ AdSchema.index({ status: 1, category: 1, createdAt: -1 });
 AdSchema.index({ status: 1, createdAt: -1 });
 AdSchema.index({ user: 1, status: 1, createdAt: -1 });
 AdSchema.index({ status: 1, location: 1, promoRank: -1, createdAt: -1 });
+// Public listings filter on status and sort newest (or boosted) first. These let MongoDB read rows already in order
+// instead of sorting them in memory, which keeps category, town, trade and price pages fast as the ad count grows.
+AdSchema.index({ status: 1, promoRank: -1, createdAt: -1 });
+AdSchema.index({ status: 1, category: 1, promoRank: -1, createdAt: -1 });
+AdSchema.index({ status: 1, subCategory: 1, createdAt: -1 });
+AdSchema.index({ status: 1, location: 1, createdAt: -1 });
+AdSchema.index({ status: 1, views: -1, createdAt: -1 });
+AdSchema.index({ status: 1, category: 1, price: 1 });
+AdSchema.index({ user: 1, createdAt: -1 });
 
 export type AdDoc = InferSchemaType<typeof AdSchema> & { _id: mongoose.Types.ObjectId };
 export const Ad: Model<AdDoc> = mongoose.models.Ad || mongoose.model("Ad", AdSchema);

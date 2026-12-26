@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
 import { toast } from "@/components/shared/feedback";
 import { Dropdown } from "@/components/shared/dropdown";
 import { api } from "@/lib/client";
+import { RingSpinner } from "@/components/shared/ring-spinner";
 
 const SUBJECTS = ["Help with my account", "Report a listing or person", "Local Pros question", "Advertising or business", "Suggestion or feedback", "Something else"];
 const input = "h-11 w-full rounded-lg border bg-card px-3 text-sm outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20";
@@ -53,7 +53,7 @@ export function ContactForm() {
         <textarea name="message" aria-invalid={!!errors.message} onChange={() => clear("message")} placeholder="Tell us what happened. For a listing, paste its link." className={`${input} min-h-32 py-2.5 ${errors.message ? "border-danger" : ""}`} />
         {errors.message ? <span className="mt-1 block text-xs text-danger">{errors.message}</span> : <span className="mt-1 block text-xs text-muted-foreground">At least 10 characters. We reply by email.</span>}
       </label>
-      <button disabled={pending} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60 sm:w-auto">{pending && <Loader2 className="h-4 w-4 animate-spin" />}{pending ? "Sending…" : "Send message"}</button>
+      <button disabled={pending} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60 sm:w-auto">{pending && <RingSpinner className="h-4 w-4" />}{pending ? "Sending…" : "Send message"}</button>
     </form>
   );
 }

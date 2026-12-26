@@ -2,8 +2,9 @@
 
 import "leaflet/dist/leaflet.css";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Crosshair, Loader2, MapPin, Search } from "lucide-react";
+import { Crosshair, MapPin, Search } from "lucide-react";
 import { addSatellite, loadLeaflet, pinIcon, type Leaflet } from "@/components/shared/map-core";
+import { RingSpinner } from "@/components/shared/ring-spinner";
 
 type Point = { lat: number; lng: number };
 export type Place = { city?: string; zip?: string; label: string };
@@ -211,7 +212,7 @@ export function MapPicker({
           )}
         </div>
         <button type="button" onClick={search} disabled={busy} className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:brightness-110 disabled:opacity-60">
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Search
+          {busy ? <RingSpinner className="h-4 w-4" /> : <Search className="h-4 w-4" />} Search
         </button>
         <button type="button" onClick={locate} disabled={busy} className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition hover:bg-muted disabled:opacity-60">
           <Crosshair className="h-4 w-4" /> My location

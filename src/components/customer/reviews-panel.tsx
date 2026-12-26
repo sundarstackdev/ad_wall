@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, MessageSquareQuote, Send, Star, UserRound } from "lucide-react";
+import { MessageSquareQuote, Send, Star, UserRound } from "lucide-react";
 import { toast } from "@/components/shared/feedback";
 import { api, when } from "@/lib/client";
 import { Stars } from "@/components/customer/stars";
 import type { SessionUser } from "@/types";
+import { RingSpinner } from "@/components/shared/ring-spinner";
 
 type Data = {
   items: { id: string; name: string; rating: number; comment: string; createdAt: string }[];
@@ -98,7 +99,7 @@ export function ReviewsPanel({ adId, ownerId, slug }: { adId: string; ownerId?: 
             </div>
             <textarea value={comment} onChange={(event) => setComment(event.target.value)} maxLength={600} rows={3} placeholder="Tell others about the work: was it on time, neat, fairly priced?" className="w-full rounded-2xl border bg-background px-4 py-3 text-sm outline-none focus:border-primary" />
             <button disabled={sending} className="btn-shine inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-60">
-              {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} {data?.mine ? "Update review" : "Post review"}
+              {sending ? <RingSpinner className="h-4 w-4" /> : <Send className="h-4 w-4" />} {data?.mine ? "Update review" : "Post review"}
             </button>
           </form>
         )}

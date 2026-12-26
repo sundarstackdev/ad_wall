@@ -41,7 +41,13 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Shared lists that are the same for everyone: the CDN and the browser may reuse them for a minute and refresh quietly after.
+      { source: "/:path(api/meta|api/categories|api/locations)", headers: [{ key: "Cache-Control", value: "public, max-age=30, s-maxage=60, stale-while-revalidate=300" }] },
+      // The local info photos are served from the site itself, so the browser may keep them for a day.
+      { source: "/info/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+    ];
   },
 };
 

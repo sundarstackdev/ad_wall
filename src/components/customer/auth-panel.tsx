@@ -9,11 +9,12 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Eye, EyeOff, Loader2, Lock, Mail, Phone, UserRound } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Lock, Mail, Phone, UserRound } from "lucide-react";
 import { toast } from "@/components/shared/feedback";
 import { z } from "zod";
 import { api } from "@/lib/client";
 import { forgotSchema, loginSchema, passwordScore, registerSchema, resetSchema } from "@/lib/validators/auth";
+import { RingSpinner } from "@/components/shared/ring-spinner";
 
 const labels = ["Too short", "Weak", "Fair", "Good", "Strong"];
 
@@ -154,7 +155,7 @@ function AuthForm({
             )}
             <FieldError message={(form.formState.errors as { acceptTerms?: { message?: string } }).acceptTerms?.message} />
             <button disabled={pending} className={`flex w-full items-center justify-center gap-2 rounded-lg ${admin ? "bg-emerald-700 hover:bg-emerald-800" : "bg-[#e8620c] hover:bg-[#d4570a]"} py-3 text-sm font-semibold text-white transition disabled:opacity-70`}>
-              {pending && <Loader2 className="h-4 w-4 animate-spin" />}
+              {pending && <RingSpinner className="h-4 w-4" />}
               {pending ? "Please wait…" : mode === "login" ? "Sign in" : mode === "register" ? "Create account" : mode === "forgot" ? "Send reset link" : "Update password"}
             </button>
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">

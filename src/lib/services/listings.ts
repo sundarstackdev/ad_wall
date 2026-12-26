@@ -74,7 +74,7 @@ export async function homeDirectory() {
       (subsByCategory[slug] ||= []).push({ name: sub.name, slug: sub.slug });
     }
     return {
-      categories: categories.map((category) => ({ name: category.name, slug: category.slug, icon: category.icon || "Tag" })),
+      categories: categories.map((category) => ({ name: category.name, slug: category.slug, icon: category.icon || "Tag", iconImage: category.iconImage || "", image: category.image || "" })),
       subsByCategory,
       locations: locations.map((location) => ({ slug: location.slug, city: location.city, state: location.state })),
     };
@@ -173,7 +173,8 @@ async function searchAdsUncached(params: ListParams, includeAll: boolean) {
   // Mark overdue ads as expired at most once a minute instead of on every request.
   if (Date.now() - lastExpirySweep > 60_000) {
     lastExpirySweep = Date.now();
-    await Ad.updateMany({ status: "live", expiresAt: { $lt: new Date() } }, { $set: { status: "expired" } });
+    // not awaited: the list below already hides overdue ads, so the visitor never waits for the cleanup
+    void Ad.updateMany({ status: "live", expiresAt: { $lt: new Date() } }, { $set: { status: "expired" } }).catch(() => {});
   }
   const filter: Record<string, unknown> = {};
   if (!includeAll) {
