@@ -1,3 +1,4 @@
+import { emailProblem } from "@/lib/email-check";
 import { dbConnect } from "@/lib/db";
 import { User } from "@/models/User";
 import {
@@ -43,6 +44,8 @@ export async function registerAccount(body: unknown, ip: string): Promise<Result
   const parsed = signupSchema.safeParse(body);
   if (!parsed.success) return { status: 400, message: "Check the form", errors: zodFieldErrors(parsed.error) };
   if (honeypot(parsed.data.website)) return { status: 201, message: SIGNUP_SENT };
+  const emailIssue = await emailProblem(parsed.data.email);
+  if (emailIssue) return { status: 400, message: emailIssue, errors: { email: emailIssue } };
   await dbConnect();
   const existing = await User.findOne({ email: parsed.data.email });
   if (existing && (existing.status !== "pending" || existing.deletedAt)) {
@@ -268,6 +271,8 @@ export async function requestEmailChange(userId: string, body: unknown) {
     return { status: 400, message: "Password is incorrect", errors: { password: "Password is incorrect" } };
   }
   if (parsed.data.email === user.email) return { status: 400, message: "That is already your email" };
+  const emailIssue = await emailProblem(parsed.data.email);
+  if (emailIssue) return { status: 400, message: emailIssue, errors: { email: emailIssue } };
   const clash = await User.findOne({ email: parsed.data.email });
   if (clash) return { status: 409, message: "An account with this email already exists", errors: { email: "This email is already registered" } };
   const token = randomToken();
