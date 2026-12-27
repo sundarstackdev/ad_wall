@@ -7,6 +7,8 @@ type SendInput = { to: string; subject: string; html: string; text: string };
 export async function sendMail(input: SendInput) {
   const host = process.env.SMTP_HOST;
   if (!host) {
+    // on the live site a missing mail setting must fail loudly, not pretend the email was sent
+    if (process.env.NODE_ENV === "production") throw new Error("Email is not configured: set SMTP_HOST, SMTP_USER, SMTP_PASS and EMAIL_FROM");
     console.log("\n[mail:dev] To:", input.to);
     console.log("[mail:dev] Subject:", input.subject);
     console.log("[mail:dev] Body:\n", input.text, "\n");
