@@ -12,6 +12,8 @@ function Bar() {
   const [width, setWidth] = useState(0);
   const [visible, setVisible] = useState(false);
   const [pill, setPill] = useState<string | null>(null);
+  // a page or section loader is already on screen: the pill stays hidden so only one loader shows
+  const [covered, setCovered] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const safety = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pillTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -56,8 +58,15 @@ function Bar() {
     setWidth(10);
     timer.current = setInterval(() => setWidth((value) => value + (90 - value) * 0.14), 140);
     safety.current = setTimeout(finish, 10000);
-    armPill("Loading…");
   }
+
+  useEffect(() => {
+    const check = () => setCovered(Boolean(document.querySelector("[data-loader]")));
+    check();
+    const observer = new MutationObserver(check);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
 
   // the page changed: complete the bar
   useEffect(() => {
@@ -111,7 +120,7 @@ function Bar() {
       <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[200] h-[3px]">
         <div style={{ width: `${width}%`, opacity: visible ? 1 : 0 }} className="h-full rounded-r-full bg-primary transition-[width,opacity] duration-200 ease-out" />
       </div>
-      {pill && (
+      {pill && !covered && (
         <div role="status" aria-live="polite" className="pointer-events-none fixed inset-0 z-[200] grid place-items-center bg-background/20 backdrop-blur-[1.5px]">
           <div className="flex items-center gap-3 rounded-full border bg-card px-5 py-3 text-sm font-medium shadow-xl">
             <MorphLoader size={34} /> {pill}
