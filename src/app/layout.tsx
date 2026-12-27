@@ -13,7 +13,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   applicationName: "Town Port",
   appleWebApp: { capable: true, title: "Town Port", statusBarStyle: "default" },
-  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = { themeColor: "#23399a" };
