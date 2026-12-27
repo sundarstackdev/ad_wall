@@ -4,7 +4,7 @@ import { homeDirectory, searchAds } from "@/lib/services/listings";
 import type { PublicAd } from "@/types";
 export const revalidate = 60;
 export const metadata: Metadata = {
-  title: "Find local listings",
+  title: { absolute: "Town Port" }, // also the name phones and browsers suggest when the site is installed as an app
   description: "Browse jobs, vehicles, homes, pets, services, and community ads in Pondy.",
 };
 

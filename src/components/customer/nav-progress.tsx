@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { RingSpinner } from "@/components/shared/ring-spinner";
+import { MorphLoader } from "@/components/shared/morph-loader";
 
 const SHOW_AFTER = 200; // ms: quick actions never flash a loader
 
@@ -114,7 +114,7 @@ function Bar() {
       {pill && (
         <div role="status" aria-live="polite" className="pointer-events-none fixed inset-0 z-[200] grid place-items-center bg-background/20 backdrop-blur-[1.5px]">
           <div className="flex items-center gap-3 rounded-full border bg-card px-5 py-3 text-sm font-medium shadow-xl">
-            <RingSpinner className="h-6 w-6 text-primary" dotClassName="bg-[#e8620c]" /> {pill}
+            <MorphLoader size={34} /> {pill}
           </div>
         </div>
       )}

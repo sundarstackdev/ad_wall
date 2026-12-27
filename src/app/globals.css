@@ -250,3 +250,11 @@ input.bg-transparent:focus-visible { outline: none !important; box-shadow: none 
 @keyframes spotWarm { to { transform: translate(-13rem, -5rem) scale(1.15); } }
 @keyframes spotCool { to { transform: translate(14rem, 6rem) scale(.9); } }
 @media (prefers-reduced-motion: reduce) { .spot-glow { animation: none; } }
+
+/* MorphLoader: each picture pops in, holds, then turns into the next one */
+@keyframes morph {
+  0% { opacity: 0; transform: scale(0.4) rotate(-30deg); filter: blur(3px); }
+  4% { opacity: 1; transform: scale(1.1) rotate(0deg); filter: blur(0); }
+  7%, 13% { opacity: 1; transform: scale(1) rotate(0deg); filter: blur(0); }
+  17%, 100% { opacity: 0; transform: scale(1.5) rotate(24deg); filter: blur(3px); }
+}

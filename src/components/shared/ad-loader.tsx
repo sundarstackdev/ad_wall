@@ -1,6 +1,6 @@
 "use client";
 
-import { RingSpinner } from "@/components/shared/ring-spinner";
+import { MorphLoader } from "@/components/shared/morph-loader";
 
 /**
  * Loading state: the ring loader and one line of text.
@@ -9,7 +9,7 @@ import { RingSpinner } from "@/components/shared/ring-spinner";
 export function AdLoader({ label, compact = false, className = "" }: { label?: string; compact?: boolean; className?: string }) {
   const body = (
     <>
-      <RingSpinner className="h-14 w-14 text-primary" dotClassName="bg-[#e8620c]" />
+      <MorphLoader size={compact ? 56 : 84} />
       <p className="text-sm font-medium text-muted-foreground">{label || "Loading…"}</p>
     </>
   );

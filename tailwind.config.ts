@@ -47,6 +47,7 @@ const config: Config = {
         glow: "0 1px 2px rgba(15, 23, 42, 0.18)",
       },
       keyframes: {
+        halo: { "0%": { opacity: "0.45", transform: "scale(0.78)" }, "100%": { opacity: "0", transform: "scale(1.3)" } },
         stepshine: { "0%": { transform: "translateX(-100%)" }, "100%": { transform: "translateX(300%)" } },
         float: { "0%,100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-14px)" } },
         drift: { "0%,100%": { transform: "translate3d(0,0,0) scale(1)" }, "50%": { transform: "translate3d(30px,-24px,0) scale(1.12)" } },
