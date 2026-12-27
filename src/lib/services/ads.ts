@@ -1,3 +1,4 @@
+import { emailProblem } from "@/lib/email-check";
 import { PAID_ADS } from "@/lib/features";
 import { dbConnect } from "@/lib/db";
 import { Ad } from "@/models/Ad";
@@ -102,6 +103,8 @@ export async function saveAd(user: SessionUser, body: unknown, adId?: string): P
     const today = await Ad.countDocuments({ user: user.id, createdAt: { $gte: dayStart }, status: { $ne: "deleted" } });
     if (today >= DAILY_AD_LIMIT) return { status: 429, message: "You can post up to 10 ads per day" };
   }
+  const emailIssue = await emailProblem(parsed.data.contactEmail);
+  if (emailIssue) return { status: 400, message: emailIssue, errors: { contactEmail: emailIssue } };
   const duplicate = await Ad.findOne({
     user: user.id,
     category: category._id,

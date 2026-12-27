@@ -43,9 +43,9 @@ const SIGNUP_SENT = "Check your email. We sent a link to confirm your address an
 export async function registerAccount(body: unknown, ip: string): Promise<Result> {
   const parsed = signupSchema.safeParse(body);
   if (!parsed.success) return { status: 400, message: "Check the form", errors: zodFieldErrors(parsed.error) };
-  if (honeypot(parsed.data.website)) return { status: 201, message: SIGNUP_SENT };
   const emailIssue = await emailProblem(parsed.data.email);
   if (emailIssue) return { status: 400, message: emailIssue, errors: { email: emailIssue } };
+  if (honeypot(parsed.data.website)) return { status: 201, message: SIGNUP_SENT };
   await dbConnect();
   const existing = await User.findOne({ email: parsed.data.email });
   if (existing && (existing.status !== "pending" || existing.deletedAt)) {

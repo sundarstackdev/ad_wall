@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, Check, ChevronLeft, ChevronRight, ImagePlus, MapPin, Trash2 } from "lucide-react";
 import { toast } from "@/components/shared/feedback";
 import { api, priceLabel } from "@/lib/client";
+import { normalizeIndianMobile } from "@/lib/validators/auth";
 import type { FieldDef, PublicAd, SessionUser } from "@/types";
 import dynamic from "next/dynamic";
 import { Dropdown } from "@/components/shared/dropdown";
@@ -105,6 +106,8 @@ export function PostWizard({ editId, trade }: { editId?: string; trade?: string 
   const [draft, setDraft] = useState<Draft>(empty);
   const [user, setUser] = useState<SessionUser | null>(null);
   const [pending, setPending] = useState(false);
+  const [emailIssue, setEmailIssue] = useState("");
+  const [phoneIssue, setPhoneIssue] = useState("");
   const [uploading, setUploading] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [showMap, setShowMap] = useState(false);
@@ -270,6 +273,8 @@ export function PostWizard({ editId, trade }: { editId?: string; trade?: string 
     if (which === "contact") {
       if (draft.contactName.trim().length < 2) list.push("Enter your name.");
       if (!/^\S+@\S+\.\S+$/.test(draft.contactEmail.trim())) list.push("Enter a valid email address.");
+      else if (emailIssue) list.push(emailIssue);
+      if (draft.contactPhone.trim() && !normalizeIndianMobile(draft.contactPhone)) list.push("Enter a 10-digit mobile number starting with 6, 7, 8 or 9.");
       if (!draft.locationId) list.push("Choose your state and town.");
       if (draft.city.trim().length < 2 && draft.locationId) list.push("Choose your town again.");
       if (!ads && !draft.durationDays) list.push("Choose how long the ad stays live.");
@@ -521,10 +526,10 @@ export function PostWizard({ editId, trade }: { editId?: string; trade?: string 
             <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Your name" required><input value={draft.contactName} autoComplete="name" onChange={(event) => patch({ contactName: event.target.value })} className={inputClass} /></Field>
-                <Field label="Phone number"><input value={draft.contactPhone} type="tel" inputMode="tel" autoComplete="tel" placeholder="+91 98765 43210" onChange={(event) => patch({ contactPhone: event.target.value })} className={inputClass} /></Field>
+                <Field label="Phone number"><input value={draft.contactPhone} type="tel" inputMode="tel" autoComplete="tel" placeholder="98765 43210" maxLength={16} onChange={(event) => { setPhoneIssue(""); patch({ contactPhone: event.target.value.replace(/[^0-9+\s-]/g, "") }); }} onBlur={() => setPhoneIssue(draft.contactPhone.trim() && !normalizeIndianMobile(draft.contactPhone) ? "Enter a 10-digit mobile number starting with 6, 7, 8 or 9." : "")} className={inputClass} />{phoneIssue && <p className="mt-1 text-xs text-red-600">{phoneIssue}</p>}</Field>
               </div>
               <Field label="Email" required hint="We use this to send you updates about your ad.">
-                <input value={draft.contactEmail} type="email" autoComplete="email" onChange={(event) => patch({ contactEmail: event.target.value })} className={inputClass} />
+                <input value={draft.contactEmail} type="email" autoComplete="email" onChange={(event) => { setEmailIssue(""); patch({ contactEmail: event.target.value }); }} onBlur={async () => { const value = draft.contactEmail.trim(); if (!/^\S+@\S+\.\S+$/.test(value)) return; const result = await api("/api/auth/check-email", { method: "POST", body: JSON.stringify({ email: value }) }); setEmailIssue(result.success ? "" : result.errors?.email || result.message); }} className={inputClass} />{emailIssue && <p className="mt-1 text-xs text-red-600">{emailIssue}</p>}
               </Field>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4 accent-[hsl(var(--primary))]" checked={draft.showPhone} onChange={(event) => patch({ showPhone: event.target.checked })} /> Show my phone number on the ad so buyers can call</label>
 

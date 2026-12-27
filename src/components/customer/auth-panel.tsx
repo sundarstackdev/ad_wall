@@ -86,6 +86,16 @@ function AuthForm({
   });
   const password = String(form.watch("password" as never) || "");
   const score = passwordScore(password);
+  const emailField = form.register("email" as never);
+
+  /** Tells the person straight away, when they leave the field, that this email is not accepted (temporary mail, unknown domain). */
+  async function checkEmail(value: string) {
+    if (mode !== "register") return;
+    const email = value.trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(email)) return;
+    const result = await api("/api/auth/check-email", { method: "POST", body: JSON.stringify({ email }) });
+    if (!result.success) form.setError("email" as never, { message: result.errors?.email || result.message });
+  }
 
   async function onSubmit(values: z.infer<typeof schema>) {
     setPending(true);
@@ -186,13 +196,13 @@ function AuthForm({
             )}
             {mode !== "reset" && mode !== "setup" && (
               <label className={`${labelClass}`}><span className={legend}>Email</span>
-                <span className="relative block"><input type="email" autoComplete="email" className={withIcon} {...form.register("email" as never)} /><Mail className={iconClass} /></span>
+                <span className="relative block"><input type="email" autoComplete="email" className={withIcon} {...emailField} onBlur={(event) => { void emailField.onBlur(event); void checkEmail(event.target.value); }} /><Mail className={iconClass} /></span>
                 <FieldError message={(form.formState.errors as { email?: { message?: string } }).email?.message} />
               </label>
             )}
             {mode === "register" && (
               <label className={`${labelClass}`}><span className={legend}>Phone <span className="font-normal text-muted-foreground">(optional)</span></span>
-                <span className="relative block"><input className={withIcon} placeholder="+91 98765 43210" {...form.register("phone" as never)} /><Phone className={iconClass} /></span>
+                <span className="relative block"><input className={withIcon} placeholder="98765 43210" inputMode="tel" maxLength={16} {...form.register("phone" as never)} /><Phone className={iconClass} /></span>
                 <FieldError message={(form.formState.errors as { phone?: { message?: string } }).phone?.message} />
               </label>
             )}

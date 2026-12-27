@@ -14,7 +14,20 @@ export const emailSchema = z
   .max(120, "Email is too long")
   .email("Enter a valid email");
 
-export const phoneSchema = z.string().trim().refine((value) => value === "" || /^\+?[0-9]{7,15}$/.test(value), "Enter a valid phone number");
+/** Indian mobile numbers: 10 digits starting with 6, 7, 8 or 9, with an optional +91, 91 or 0 in front. Returns +91XXXXXXXXXX or null. */
+export function normalizeIndianMobile(value: string): string | null {
+  let digits = value.replace(/[\s\-().]/g, "");
+  if (digits.startsWith("+91")) digits = digits.slice(3);
+  else if (digits.startsWith("91") && digits.length === 12) digits = digits.slice(2);
+  else if (digits.startsWith("0") && digits.length === 11) digits = digits.slice(1);
+  return /^[6-9][0-9]{9}$/.test(digits) ? `+91${digits}` : null;
+}
+
+export const phoneSchema = z
+  .string()
+  .trim()
+  .refine((value) => value === "" || normalizeIndianMobile(value) !== null, "Enter a 10-digit mobile number starting with 6, 7, 8 or 9")
+  .transform((value) => (value === "" ? "" : (normalizeIndianMobile(value) as string)));
 
 export const passwordSchema = z
   .string()

@@ -4,10 +4,22 @@ import { appUrl } from "./utils";
 
 type SendInput = { to: string; subject: string; html: string; text: string };
 
+/** j***@gmail.com: enough to recognise the address in logs without storing the whole thing. */
+function maskEmail(address: string) {
+  const [local = "", domain = ""] = address.split("@");
+  return `${local.slice(0, 1)}***@${domain}`;
+}
+
 export async function sendMail(input: SendInput) {
   const host = process.env.SMTP_HOST;
+  const port = Number(process.env.SMTP_PORT || 587);
+  const from = process.env.EMAIL_FROM || "Town Port <no-reply@localhost>";
+  const to = maskEmail(input.to);
+  // Only whether each setting exists is logged, never the values of the user name, password or key.
+  const config = { host: host || "(missing)", port, user: process.env.SMTP_USER ? "set" : "(missing)", pass: process.env.SMTP_PASS ? "set" : "(missing)", from };
   if (!host) {
     // on the live site a missing mail setting must fail loudly, not pretend the email was sent
+    console.error("[mail] NOT SENT: SMTP_HOST is not set", { to, subject: input.subject, config });
     if (process.env.NODE_ENV === "production") throw new Error("Email is not configured: set SMTP_HOST, SMTP_USER, SMTP_PASS and EMAIL_FROM");
     console.log("\n[mail:dev] To:", input.to);
     console.log("[mail:dev] Subject:", input.subject);
@@ -16,18 +28,25 @@ export async function sendMail(input: SendInput) {
   }
   const transporter = nodemailer.createTransport({
     host,
-    port: Number(process.env.SMTP_PORT || 587),
-    secure: Number(process.env.SMTP_PORT || 587) === 465,
+    port,
+    secure: port === 465,
     auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
   });
-  await transporter.sendMail({
-    from: process.env.EMAIL_FROM || "Town Port <no-reply@localhost>",
-    to: input.to,
-    subject: input.subject,
-    html: input.html,
-    text: input.text,
-  });
-  return { delivered: true, logged: false };
+  const started = Date.now();
+  console.log("[mail] sending", { to, subject: input.subject, config });
+  try {
+    const info = await transporter.sendMail({ from, to: input.to, subject: input.subject, html: input.html, text: input.text });
+    console.log("[mail] sent", { to, subject: input.subject, ms: Date.now() - started, messageId: info.messageId, accepted: info.accepted?.length, rejected: info.rejected, response: info.response });
+    if (info.rejected?.length) console.error("[mail] REJECTED by the mail server", { to, rejected: info.rejected, response: info.response });
+    return { delivered: true, logged: false };
+  } catch (error) {
+    const err = error as NodeJS.ErrnoException & { responseCode?: number; response?: string; command?: string };
+    console.error("[mail] FAILED", { to, subject: input.subject, ms: Date.now() - started, code: err.code, command: err.command, responseCode: err.responseCode, response: err.response, message: err.message, config });
+    throw error;
+  }
 }
 
 function layout(title: string, body: string) {
