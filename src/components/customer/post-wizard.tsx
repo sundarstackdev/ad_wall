@@ -496,14 +496,14 @@ export function PostWizard({ editId, trade }: { editId?: string; trade?: string 
                 <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(event) => event.target.files && uploadFiles(event.target.files)} />
               </label>
               {draft.images.length > 0 && (
-                <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <ul className="mt-4 grid grid-cols-2 items-start gap-3 sm:grid-cols-3">
                   {draft.images.map((image, i) => (
                     <li key={image.url} className="overflow-hidden rounded-lg border">
-                      <div className="relative">
-                        <img src={image.url} alt="" className="h-28 w-full object-cover" />
+                      <div className="relative bg-muted">
+                        <img src={image.url} alt="" className="aspect-[4/3] w-full object-contain" />
                         {i === 0 && <span className="absolute left-1.5 top-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[11px] font-medium text-white">Cover photo</span>}
                       </div>
-                      <div className="flex justify-between gap-2 p-2 text-xs">
+                      <div className="flex flex-wrap justify-between gap-x-2 gap-y-1 p-2 text-xs">
                         {i > 0 ? <button type="button" className="text-primary hover:underline" onClick={() => patch({ images: [image, ...draft.images.filter((_, n) => n !== i)] })}>Make cover</button> : <span />}
                         <button type="button" className="inline-flex items-center gap-1 text-danger hover:underline" onClick={() => patch({ images: draft.images.filter((_, n) => n !== i) })}><Trash2 className="h-3.5 w-3.5" /> Remove</button>
                       </div>
@@ -645,7 +645,7 @@ export function PostWizard({ editId, trade }: { editId?: string; trade?: string 
         <div className="rounded-2xl border bg-card p-4 shadow-soft">
           <p className="text-sm font-semibold">Preview</p>
           <div className="mt-3 overflow-hidden rounded-lg bg-muted">
-            {draft.images[0] ? <img src={draft.images[0].url} alt="" className="h-36 w-full object-cover" /> : <div className="grid h-36 place-items-center px-4 text-center text-xs text-muted-foreground">Your first photo appears here</div>}
+            {draft.images[0] ? <img src={draft.images[0].url} alt="" className="aspect-[16/10] w-full object-cover" /> : <div className="grid aspect-[16/10] place-items-center px-4 text-center text-xs text-muted-foreground">Your first photo appears here</div>}
           </div>
           <p className="mt-3 font-semibold text-primary">{price}</p>
           <p className="text-sm font-medium">{draft.title || "Your title"}</p>

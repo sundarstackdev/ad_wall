@@ -5,7 +5,7 @@ import { BrandLogo } from "@/components/shared/brand-logo";
 import { WelcomeOverlay } from "@/components/customer/welcome-overlay";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion } from "framer-motion";
@@ -15,6 +15,41 @@ import { z } from "zod";
 import { api } from "@/lib/client";
 import { forgotSchema, loginSchema, passwordScore, registerSchema, resetSchema } from "@/lib/validators/auth";
 import { RingSpinner } from "@/components/shared/ring-spinner";
+
+const GOOGLE_ON = Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
+const GOOGLE_MESSAGES: Record<string, string> = {
+  cancelled: "Google sign-in was cancelled. You can try again or use your email.",
+  expired: "That Google sign-in expired. Please try again.",
+  failed: "We could not confirm your Google account. Please try again or use your email.",
+  blocked: "This account is disabled. Contact support if you think this is a mistake.",
+  busy: "Too many attempts. Please wait a few minutes and try again.",
+  off: "Google sign-in is not available right now. Please use your email.",
+};
+
+function GoogleIcon() {
+  return (
+    <svg viewBox="0 0 48 48" className="h-5 w-5" aria-hidden>
+      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.5 17.7 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z" />
+      <path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 010-9.4l-7.9-6.1a24 24 0 000 21.6l7.9-6.1z" />
+      <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z" />
+    </svg>
+  );
+}
+
+/** One-tap sign-in / sign-up: Google asks which Gmail to use, then we create or open the account. */
+function GoogleButton({ next, register }: { next?: string; register: boolean }) {
+  if (!GOOGLE_ON) return null;
+  return (
+    <div className="mt-5">
+      <a href={`/api/auth/google/start?next=${encodeURIComponent(next || "/")}`} className="flex h-11 w-full items-center justify-center gap-3 rounded-lg border bg-card text-sm font-semibold text-foreground transition hover:bg-muted">
+        <GoogleIcon /> {register ? "Sign up with Google" : "Continue with Google"}
+      </a>
+      {register && <p className="mt-2 text-center text-xs text-muted-foreground">By continuing you accept the <Link className="underline" href="/terms">terms</Link> and <Link className="underline" href="/privacy">privacy policy</Link>.</p>}
+      <div className="mt-4 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or use your email<span className="h-px flex-1 bg-border" /></div>
+    </div>
+  );
+}
 
 const labels = ["Too short", "Weak", "Fair", "Good", "Strong"];
 
@@ -95,6 +130,7 @@ function AuthForm({
             <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
           </div>
 
+          {portal === "customer" && (mode === "login" || mode === "register") && <GoogleButton next={next} register={mode === "register"} />}
           <div className="mt-5 space-y-4">
             <input tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" {...form.register("website" as never)} />
             {mode === "register" && (
@@ -177,6 +213,16 @@ export function AuthPanel(props: { mode: "login" | "register" | "forgot" | "rese
   const [tab, setTab] = useState<"login" | "register">(mode === "register" ? "register" : "login");
   const [dir, setDir] = useState(1);
   const active = tabbed ? tab : mode;
+
+  // Google sends people back to /login?google=<reason> when sign-in did not finish
+  useEffect(() => {
+    const reason = new URLSearchParams(window.location.search).get("google");
+    if (!reason) return;
+    setTimeout(() => toast.error(GOOGLE_MESSAGES[reason] || GOOGLE_MESSAGES.failed!), 400); // the popup host mounts just after this panel
+    const url = new URL(window.location.href);
+    url.searchParams.delete("google");
+    window.history.replaceState(null, "", url.pathname + url.search);
+  }, []);
 
   function switchTo(next: "login" | "register") {
     if (next === tab) return;
