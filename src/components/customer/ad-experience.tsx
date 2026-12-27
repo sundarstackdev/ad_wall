@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "@/components/shared/feedback";
-import { CalendarClock, CalendarDays, ChevronLeft, ChevronRight, Eye, Facebook, Flag, Hash, Heart, Mail, MapPin, Phone, RefreshCw, Share2, Maximize2, Tag } from "lucide-react";
+import { CalendarClock, CalendarDays, ChevronLeft, ChevronRight, Eye, Facebook, Flag, Hash, Heart, Mail, MapPin, Phone, RefreshCw, Share2, Maximize2, Tag, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/shared/whatsapp-icon";
 import { api, priceLabel, when } from "@/lib/client";
 import { PromoBanner } from "@/components/customer/promo-banner";
@@ -22,6 +22,12 @@ const MapView = dynamic(() => import("@/components/shared/map-view").then((mod) 
 export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; similar: PublicAd[]; saved: boolean; neighbors?: { next: { slug: string; title: string } | null; prev: { slug: string; title: string } | null } }) {
   const [index, setIndex] = useState(0);
   const [lightbox, setLightbox] = useState(false);
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setLightbox(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [lightbox]);
   const [favorite, setFavorite] = useState(saved);
   const [reportOpen, setReportOpen] = useState(false);
   const [types, setTypes] = useState<{ key: string; label: string }[]>([]);
@@ -200,8 +206,9 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
         </div>
       )}
       {lightbox && images[index] && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-6" onClick={() => setLightbox(false)}>
-          <img src={images[index].url} alt="" className="max-h-[90vh] max-w-5xl rounded-2xl object-contain" />
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} role="dialog" aria-modal="true" aria-label="Photo preview" className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black/85 p-3 sm:p-6" onClick={() => setLightbox(false)}>
+          <button type="button" aria-label="Close preview" onClick={() => setLightbox(false)} className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-black/60 text-white transition hover:bg-black/80"><X className="h-5 w-5" /></button>
+          <img src={images[index].url} alt="" className="h-auto max-h-full w-auto max-w-full rounded-xl object-contain" />
         </motion.div>
       )}
       {reportOpen && (

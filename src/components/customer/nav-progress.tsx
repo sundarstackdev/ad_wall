@@ -112,8 +112,10 @@ function Bar() {
         <div style={{ width: `${width}%`, opacity: visible ? 1 : 0 }} className="h-full rounded-r-full bg-primary transition-[width,opacity] duration-200 ease-out" />
       </div>
       {pill && (
-        <div role="status" aria-live="polite" className="pointer-events-none fixed left-1/2 top-20 z-[200] flex -translate-x-1/2 items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm font-medium shadow-lg">
-          <RingSpinner className="h-5 w-5 text-primary" dotClassName="bg-[#e8620c]" /> {pill}
+        <div role="status" aria-live="polite" className="pointer-events-none fixed inset-0 z-[200] grid place-items-center bg-background/20 backdrop-blur-[1.5px]">
+          <div className="flex items-center gap-3 rounded-full border bg-card px-5 py-3 text-sm font-medium shadow-xl">
+            <RingSpinner className="h-6 w-6 text-primary" dotClassName="bg-[#e8620c]" /> {pill}
+          </div>
         </div>
       )}
     </>
