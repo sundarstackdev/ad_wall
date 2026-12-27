@@ -21,6 +21,37 @@ function Brand({ siteName, priority = false }: { siteName: string; priority?: bo
   return <BrandLogo alt={siteName} priority={priority} className="h-12 sm:h-16" />;
 }
 
+function CityPicker() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open]);
+  return (
+    <div className="relative hidden shrink-0 lg:block">
+      <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((value) => !value)} className="inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-sm font-semibold transition hover:bg-muted">
+        <MapPin className="h-4 w-4 text-primary" /> Pondicherry <ChevronDown className={`h-3.5 w-3.5 text-muted-foreground transition ${open ? "rotate-180" : ""}`} />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <>
+            <button type="button" aria-label="Close" className="fixed inset-0 z-40 cursor-default" onClick={() => setOpen(false)} />
+            <motion.div role="dialog" aria-label="Cities" initial={{ opacity: 0, y: -8, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.97 }} transition={{ type: "spring", stiffness: 420, damping: 30 }} className="absolute right-0 top-full z-50 mt-3 w-64 origin-top-right rounded-xl border bg-card p-4 text-center shadow-lg">
+              <motion.span initial={{ scale: 0.4, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 300, damping: 14, delay: 0.08 }} className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary">
+                <MapPin className="h-5 w-5" />
+              </motion.span>
+              <p className="text-sm font-bold">Live in Pondicherry</p>
+              <p className="mt-1 text-xs text-muted-foreground">More cities are coming soon. We are starting local and growing city by city.</p>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 export function Header({ siteName, categories, locations }: { siteName: string; categories: CategoryLink[]; locations: PlaceLink[] }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [open, setOpen] = useState(false);
@@ -60,12 +91,9 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
           <span className="mx-2 h-5 w-px bg-border" />
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <input name="q" aria-label="Search ads" placeholder="Search ads" className="w-full min-w-0 flex-1 bg-transparent px-2 py-2 text-sm outline-none" />
-          <span className="mx-1 hidden h-5 w-px bg-border min-[1800px]:block" />
-          <MapPin className="hidden h-4 w-4 shrink-0 text-primary min-[1800px]:block" />
-          <Dropdown bare name="loc" defaultValue={locations.find((item) => item.slug === "pondy")?.slug || locations[0]?.slug || ""} aria-label="Location" placeholder="Anywhere" className="hidden w-[7rem] shrink-0 min-[1800px]:block">
-            <option value="">Anywhere</option>
-            {locations.map((item) => <option key={item.slug} value={item.slug}>{item.city}</option>)}
-          </Dropdown>
+          <span className="mx-1 hidden h-5 w-px bg-border lg:block" />
+          <input type="hidden" name="loc" value={locations.find((item) => item.slug === "pondy")?.slug || "pondy"} />
+          <CityPicker />
           <button aria-label="Search" className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground">
             <Search className="h-4 w-4" /> <span className="hidden 2xl:inline">Search</span>
           </button>
@@ -190,7 +218,7 @@ export function Footer({ siteName }: { siteName: string }) {
       <div className="bg-aurora absolute inset-x-0 top-0 h-[3px]" />
       <div className="pointer-events-none absolute -left-20 top-10 h-56 w-56 animate-drift rounded-full bg-primary/15 blur-3xl" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-primary/10 to-transparent" />
-      <div className="relative mx-auto grid gap-8 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32 py-10 sm:grid-cols-2 md:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
+      <div className="relative mx-auto grid gap-8 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32 pt-10 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:grid-cols-2 md:grid-cols-[1.3fr_1fr_1fr_1.2fr] md:pb-10">
         <div>
           <Brand siteName={siteName} />
           <p className="mt-3 max-w-xs text-sm text-muted-foreground">{siteName} is your local marketplace to buy, sell, rent, and more.</p>
@@ -225,7 +253,7 @@ export function Footer({ siteName }: { siteName: string }) {
           </div>
         </div>
         <div>
-          <p className="text-sm text-muted-foreground">Meet in public, never wire money to a stranger, and verify the item before you pay.</p>
+          <p className="text-sm text-muted-foreground max-md:pr-14">Meet in public, never wire money to a stranger, and verify the item before you pay.</p>
           <Link href="/post" className="btn-shine bg-aurora mt-4 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-white shadow-glow transition active:scale-95"><Plus className="h-4 w-4" /> Create your ad</Link>
         </div>
       </div>
