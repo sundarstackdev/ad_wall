@@ -35,7 +35,13 @@ export async function GET(req: Request) {
   let user = await User.findOne({ email: profile.email });
   let created = false;
   if (user) {
-    if (user.deletedAt || user.status !== "active") return fail("blocked");
+    if (user.deletedAt || user.status === "blocked") return fail("blocked");
+    if (user.status === "pending") {
+      // They started an email sign-up but never finished; Google proves the address, so this finishes it.
+      user.status = "active";
+      user.set("resetTokenHash", undefined);
+      user.set("resetExpires", undefined);
+    }
     if (!user.emailVerified) user.emailVerified = true; // Google already proved they own this address
     if (!user.avatar && profile.picture) user.avatar = profile.picture;
     user.lastLoginAt = new Date();

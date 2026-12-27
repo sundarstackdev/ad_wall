@@ -31,24 +31,14 @@ export function passwordAvoidsEmail(password: string, email: string) {
   return !password.toLowerCase().includes(local);
 }
 
-export const registerSchema = z
-  .object({
-    name: nameSchema,
-    email: emailSchema,
-    phone: phoneSchema,
-    password: passwordSchema,
-    confirmPassword: z.string(),
-    acceptTerms: z.boolean().refine((value) => value, "Accept the terms to continue"),
-    website: z.string().optional(),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    path: ["confirmPassword"],
-    message: "Passwords do not match",
-  })
-  .refine((data) => passwordAvoidsEmail(data.password, data.email), {
-    path: ["password"],
-    message: "Password cannot contain your email name",
-  });
+/** Step 1 of sign-up: who they are. The password is chosen later, after they confirm the email link. */
+export const signupSchema = z.object({
+  name: nameSchema,
+  email: emailSchema,
+  phone: phoneSchema,
+  acceptTerms: z.boolean().refine((value) => value, "Accept the terms to continue"),
+  website: z.string().optional(),
+});
 
 export const loginSchema = z.object({
   email: emailSchema,

@@ -38,17 +38,20 @@ function layout(title: string, body: string) {
   </div>`;
 }
 
-export async function sendLinkEmail(to: string, name: string, kind: "verify" | "reset" | "admin-reset" | "invite", token: string) {
+export async function sendLinkEmail(to: string, name: string, kind: "verify" | "signup" | "reset" | "admin-reset" | "invite", token: string) {
   const safeName = escapeHtml(name);
   const path =
     kind === "verify"
       ? `/verify-email?token=${token}`
-      : kind === "reset"
+      : kind === "signup"
+        ? `/set-password?token=${token}`
+        : kind === "reset"
         ? `/reset-password?token=${token}`
         : `/admin/reset-password?token=${token}`;
   const link = `${appUrl()}${path}`;
   const titles = {
     verify: "Verify your email",
+    signup: "Confirm your email and create your password",
     reset: "Reset your password",
     "admin-reset": "Reset your admin password",
     invite: "Set your admin password",
@@ -56,7 +59,7 @@ export async function sendLinkEmail(to: string, name: string, kind: "verify" | "
   const text = `Hello ${name},\n\n${titles[kind]}: ${link}\n\nIf you did not request this, you can ignore this email.`;
   const html = layout(
     titles[kind],
-    `<p>Hello ${safeName},</p><p><a href="${escapeHtml(link)}" style="display:inline-block;background:#2a45b8;color:#fff;text-decoration:none;padding:12px 18px;border-radius:999px">Continue</a></p><p style="word-break:break-all">${escapeHtml(link)}</p>`,
+    `<p>Hello ${safeName},</p>${kind === "signup" ? "<p>Thanks for joining Town Port. Tap the button to confirm this email address, then choose your password. The link works for 24 hours.</p>" : ""}<p><a href="${escapeHtml(link)}" style="display:inline-block;background:#2a45b8;color:#fff;text-decoration:none;padding:12px 18px;border-radius:999px">${kind === "signup" ? "Confirm email and create password" : "Continue"}</a></p><p style="word-break:break-all">${escapeHtml(link)}</p>`,
   );
   return sendMail({ to, subject: titles[kind], html, text });
 }

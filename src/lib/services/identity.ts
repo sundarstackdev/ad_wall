@@ -18,7 +18,7 @@ import {
   loginSchema,
   passwordAvoidsEmail,
   passwordSchema,
-  registerSchema,
+  signupSchema,
   resetSchema,
   verifySchema,
   zodFieldErrors,
@@ -33,31 +33,74 @@ function honeypot(website?: string) {
   return Boolean(website && website.trim());
 }
 
+const SIGNUP_SENT = "Check your email. We sent a link to confirm your address and create your password.";
+
+/**
+ * Sign-up step 1: save name, email and phone, then email a link. The account stays "pending" (it cannot sign in) until the
+ * link is opened and a password is chosen (completeSignup). Asking again for a pending email simply sends a fresh link.
+ */
 export async function registerAccount(body: unknown, ip: string): Promise<Result> {
-  const parsed = registerSchema.safeParse(body);
+  const parsed = signupSchema.safeParse(body);
   if (!parsed.success) return { status: 400, message: "Check the form", errors: zodFieldErrors(parsed.error) };
-  if (honeypot(parsed.data.website)) return { status: 201, message: "Account created. Check your email to verify it." };
+  if (honeypot(parsed.data.website)) return { status: 201, message: SIGNUP_SENT };
   await dbConnect();
   const existing = await User.findOne({ email: parsed.data.email });
-  if (existing) return { status: 409, message: "An account with this email already exists", errors: { email: "This email is already registered" } };
+  if (existing && (existing.status !== "pending" || existing.deletedAt)) {
+    return { status: 409, message: "An account with this email already exists", errors: { email: "This email is already registered" } };
+  }
+  if (existing?.verifySentAt && Date.now() - existing.verifySentAt.getTime() < 60_000) {
+    return { status: 429, message: "We just sent you a link. Please wait a minute before asking for another." };
+  }
   const token = randomToken();
-  const user = await User.create({
+  const fields = {
     name: parsed.data.name,
-    email: parsed.data.email,
     phone: parsed.data.phone || "",
-    passwordHash: await hashPassword(parsed.data.password),
-    role: "customer",
-    status: "active",
-    emailVerified: false,
-    emailVerifyTokenHash: sha256(token),
-    emailVerifyExpires: new Date(Date.now() + VERIFY_MS),
+    resetTokenHash: sha256(token),
+    resetExpires: new Date(Date.now() + VERIFY_MS),
     verifySentAt: new Date(),
-  });
-  await sendLinkEmail(user.email, user.name, "verify", token);
+  };
+  let user = existing;
+  if (user) {
+    user.set(fields);
+    await user.save();
+  } else {
+    user = await User.create({
+      ...fields,
+      email: parsed.data.email,
+      passwordHash: await hashPassword(randomToken()), // placeholder nobody knows; the real password is chosen after the email link
+      role: "customer",
+      status: "pending",
+      emailVerified: false,
+    });
+  }
+  await sendLinkEmail(user.email, user.name, "signup", token);
+  await audit(String(user._id), "signup_started", user.email, {}, ip);
+  return { status: 201, message: SIGNUP_SENT };
+}
+
+/** Sign-up step 2: the emailed link plus a chosen password turns the pending account into a live, verified one and signs the person in. */
+export async function completeSignup(body: unknown, ip: string): Promise<Result> {
+  const parsed = resetSchema.safeParse(body);
+  if (!parsed.success) return { status: 400, message: "Check the form", errors: zodFieldErrors(parsed.error) };
+  await dbConnect();
+  const user = await User.findOne({ resetTokenHash: sha256(parsed.data.token), status: "pending", deletedAt: null }).select("+resetTokenHash +passwordHash");
+  if (!user || !user.resetExpires || user.resetExpires.getTime() < Date.now()) {
+    return { status: 400, message: "This link is invalid or has expired. Register again and we will send a new one." };
+  }
+  if (!passwordAvoidsEmail(parsed.data.password, user.email)) {
+    return { status: 400, message: "Choose a stronger password", errors: { password: "Password cannot contain your email name" } };
+  }
+  user.passwordHash = await hashPassword(parsed.data.password);
+  user.status = "active";
+  user.emailVerified = true;
+  user.lastLoginAt = new Date();
+  user.set("resetTokenHash", undefined);
+  user.set("resetExpires", undefined);
+  await user.save();
   const session = toSession(user);
   await establishSession(session, "customer", true);
-  await audit(session.id, "register", user.email, {}, ip);
-  return { status: 201, message: "Account created. Check your email to verify it.", user: session };
+  await audit(session.id, "register", user.email, { via: "email" }, ip);
+  return { status: 200, message: "Your account is ready", user: session };
 }
 
 export async function loginAccount(body: unknown, portal: Portal, ip: string): Promise<Result> {

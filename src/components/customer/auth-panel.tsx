@@ -13,7 +13,7 @@ import { ArrowLeft, Eye, EyeOff, Lock, Mail, Phone, UserRound } from "lucide-rea
 import { toast } from "@/components/shared/feedback";
 import { z } from "zod";
 import { api } from "@/lib/client";
-import { forgotSchema, loginSchema, passwordScore, registerSchema, resetSchema } from "@/lib/validators/auth";
+import { forgotSchema, loginSchema, passwordScore, resetSchema, signupSchema } from "@/lib/validators/auth";
 import { RingSpinner } from "@/components/shared/ring-spinner";
 
 const GOOGLE_ON = Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
@@ -65,7 +65,7 @@ function AuthForm({
   token,
   onSwitch,
 }: {
-  mode: "login" | "register" | "forgot" | "reset";
+  mode: "login" | "register" | "forgot" | "reset" | "setup";
   portal: "customer" | "admin";
   next?: string;
   token?: string;
@@ -75,12 +75,14 @@ function AuthForm({
   const [show, setShow] = useState(false);
   const [pending, setPending] = useState(false);
   const [welcome, setWelcome] = useState<{ name: string } | null>(null);
+  const [sent, setSent] = useState<{ email: string; payload: unknown } | null>(null);
+  const [left, setLeft] = useState(0);
   const base = portal === "admin" ? "/api/admin/auth" : "/api/auth";
   const home = portal === "admin" ? "/admin" : next || "/";
-  const schema = mode === "register" ? registerSchema : mode === "forgot" ? forgotSchema : mode === "reset" ? resetSchema : loginSchema;
+  const schema = mode === "register" ? signupSchema : mode === "forgot" ? forgotSchema : mode === "reset" || mode === "setup" ? resetSchema : loginSchema;
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
-    defaultValues: (mode === "reset" ? { token, password: "", confirmPassword: "" } : mode === "register" ? { acceptTerms: false, phone: "", website: "" } : { remember: true, website: "" }) as never,
+    defaultValues: (mode === "reset" || mode === "setup" ? { token, password: "", confirmPassword: "" } : mode === "register" ? { acceptTerms: false, phone: "", website: "" } : { remember: true, website: "" }) as never,
   });
   const password = String(form.watch("password" as never) || "");
   const score = passwordScore(password);
@@ -88,7 +90,7 @@ function AuthForm({
   async function onSubmit(values: z.infer<typeof schema>) {
     setPending(true);
     const path = mode === "login" ? "login" : mode === "register" ? "register" : mode === "forgot" ? "forgot-password" : "reset-password";
-    const endpoint = mode === "register" ? "/api/auth/register" : `${base}/${path}`;
+    const endpoint = mode === "register" ? "/api/auth/register" : mode === "setup" ? "/api/auth/complete-signup" : `${base}/${path}`;
     const result = await api(endpoint, { method: "POST", body: JSON.stringify(values) });
     setPending(false);
     if (result.errors) {
@@ -98,7 +100,12 @@ function AuthForm({
       toast.error(result.message);
       return;
     }
-    if (mode === "login") {
+    if (mode === "register") {
+      setSent({ email: String((values as { email?: string }).email || ""), payload: values });
+      setLeft(60);
+      return;
+    }
+    if (mode === "login" || mode === "setup") {
       const who = (result.data as { user?: { name?: string } } | undefined)?.user?.name || "";
       setWelcome({ name: who });
       setTimeout(() => {
@@ -114,12 +121,28 @@ function AuthForm({
     router.refresh();
   }
 
+  useEffect(() => {
+    if (!left) return;
+    const timer = setTimeout(() => setLeft((value) => value - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [left]);
+
+  async function resend() {
+    if (!sent) return;
+    const result = await api("/api/auth/register", { method: "POST", body: JSON.stringify(sent.payload) });
+    if (!result.success) toast.error(result.message);
+    else {
+      toast.success("We sent the link again.");
+      setLeft(60);
+    }
+  }
+
   const admin = portal === "admin";
   const field = "auth-field h-11 w-full rounded-lg border bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground/70 outline-none transition hover:border-foreground/30 focus:border-primary focus:ring-2 focus:ring-primary/20 focus-visible:outline-none";
   const labelClass = "auth-field-wrap block";
   const legend = "mb-1.5 block text-sm font-medium text-foreground";
-  const title = mode === "login" ? "Welcome back" : mode === "register" ? "Create your account" : mode === "forgot" ? "Forgot password" : "Choose a new password";
-  const subtitle = mode === "login" ? (admin ? "Sign in to manage ads, local pros and reports." : "Sign in to post ads and manage your listings.") : mode === "register" ? "Post your first ad or list your trade in a few minutes." : mode === "forgot" ? "We will email you a link to set a new password." : "Pick a strong password you have not used elsewhere.";
+  const title = mode === "login" ? "Welcome back" : mode === "register" ? "Create your account" : mode === "setup" ? "Create your password" : mode === "forgot" ? "Forgot password" : "Choose a new password";
+  const subtitle = mode === "login" ? (admin ? "Sign in to manage ads, local pros and reports." : "Sign in to post ads and manage your listings.") : mode === "register" ? "Post your first ad or list your trade in a few minutes." : mode === "setup" ? "Your email is confirmed. Choose a password to finish." : mode === "forgot" ? "We will email you a link to set a new password." : "Pick a strong password you have not used elsewhere.";
   const iconClass = "pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground";
   const withIcon = `${field} pl-10`;
   const reg = mode === "register";
@@ -134,6 +157,18 @@ function AuthForm({
   );
   return (
     <>
+      {sent ? (
+        <div className="py-4 text-center">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-primary/10 text-primary"><Mail className="h-7 w-7" /></span>
+          <h1 className="mt-4 font-display text-xl font-bold text-foreground sm:text-2xl">Check your email</h1>
+          <p className="mt-2 text-sm text-muted-foreground">We sent a link to <span className="font-semibold text-foreground">{sent.email}</span>. Open it to confirm your email and choose your password. The link works for 24 hours.</p>
+          <p className="mt-2 text-xs text-muted-foreground">Cannot find it? Look in your spam or promotions folder.</p>
+          <div className="mt-5 flex flex-col items-center gap-2 text-sm">
+            <button type="button" disabled={left > 0} onClick={resend} className="rounded-lg border px-4 py-2 font-semibold transition hover:bg-muted disabled:opacity-60">{left > 0 ? `Send again in ${left}s` : "Send the link again"}</button>
+            <button type="button" className="font-medium text-primary underline-offset-4 hover:underline" onClick={() => setSent(null)}>Use a different email</button>
+          </div>
+        </div>
+      ) : (
       <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="relative">
           <div className="text-center">
             <h1 className="font-display text-xl sm:text-2xl font-bold text-foreground">{title}</h1>
@@ -149,7 +184,7 @@ function AuthForm({
                 <FieldError message={(form.formState.errors as { name?: { message?: string } }).name?.message} />
               </label>
             )}
-            {mode !== "reset" && (
+            {mode !== "reset" && mode !== "setup" && (
               <label className={`${labelClass}`}><span className={legend}>Email</span>
                 <span className="relative block"><input type="email" autoComplete="email" className={withIcon} {...form.register("email" as never)} /><Mail className={iconClass} /></span>
                 <FieldError message={(form.formState.errors as { email?: { message?: string } }).email?.message} />
@@ -161,7 +196,8 @@ function AuthForm({
                 <FieldError message={(form.formState.errors as { phone?: { message?: string } }).phone?.message} />
               </label>
             )}
-            {mode !== "forgot" && (
+            {reg && <p className="self-end pb-2 text-xs text-muted-foreground">We will email you a link to confirm your address and choose your password.</p>}
+            {mode !== "forgot" && mode !== "register" && (
               <label className={`${labelClass}`}><span className={legend}>{mode === "reset" ? "New password" : "Password"}</span>
                 <span className="relative block">
                   <input type={show ? "text" : "password"} autoComplete={mode === "login" ? "current-password" : "new-password"} className={`${withIcon} pr-11`} {...form.register("password" as never)} />
@@ -173,14 +209,13 @@ function AuthForm({
                 <FieldError message={(form.formState.errors as { password?: { message?: string } }).password?.message} />
               </label>
             )}
-            {mode === "reset" && password && strength}
-            {(mode === "register" || mode === "reset") && (
+            {(mode === "reset" || mode === "setup") && password && strength}
+            {(mode === "reset" || mode === "setup") && (
               <label className={`${labelClass}`}><span className={legend}>Confirm password</span>
                 <span className="relative block"><input type={show ? "text" : "password"} className={withIcon} {...form.register("confirmPassword" as never)} /><Lock className={iconClass} /></span>
                 <FieldError message={(form.formState.errors as { confirmPassword?: { message?: string } }).confirmPassword?.message} />
               </label>
             )}
-            {reg && (password ? strength : <p className="self-end pb-2 text-xs text-muted-foreground">Use 8 or more characters with upper and lower case letters, a number and a symbol.</p>)}
             {mode === "login" && (
               <label className={`flex items-center justify-between gap-2 text-sm text-foreground`}>
                 <span className="flex items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-[hsl(var(--primary))]" {...form.register("remember" as never)} /> Remember me</span>
@@ -196,7 +231,7 @@ function AuthForm({
             <div className={wide}><FieldError message={(form.formState.errors as { acceptTerms?: { message?: string } }).acceptTerms?.message} /></div>
             <button disabled={pending} className={`${wide} flex w-full items-center justify-center gap-2 rounded-lg ${admin ? "bg-emerald-700 hover:bg-emerald-800" : "bg-[#e8620c] hover:bg-[#d4570a]"} py-3 text-sm font-semibold text-white transition disabled:opacity-70`}>
               {pending && <RingSpinner className="h-4 w-4" />}
-              {pending ? "Please wait…" : mode === "login" ? "Sign in" : mode === "register" ? "Create account" : mode === "forgot" ? "Send reset link" : "Update password"}
+              {pending ? "Please wait…" : mode === "login" ? "Sign in" : mode === "register" ? "Email me the link" : mode === "setup" ? "Create password and continue" : mode === "forgot" ? "Send reset link" : "Update password"}
             </button>
             <div className={`${wide} flex flex-wrap items-center justify-between gap-2 text-sm`}>
               {portal === "customer" && mode === "login" && <span className="text-muted-foreground">New here? <button type="button" className="font-medium text-primary underline-offset-4 hover:underline" onClick={() => onSwitch?.("register")}>Create an account</button></span>}
@@ -205,12 +240,13 @@ function AuthForm({
             </div>
           </div>
       </form>
+      )}
       {welcome && <WelcomeOverlay name={welcome.name} admin={admin} />}
     </>
   );
 }
 
-export function AuthPanel(props: { mode: "login" | "register" | "forgot" | "reset"; portal: "customer" | "admin"; next?: string; token?: string }) {
+export function AuthPanel(props: { mode: "login" | "register" | "forgot" | "reset" | "setup"; portal: "customer" | "admin"; next?: string; token?: string }) {
   const { mode, portal } = props;
   const admin = portal === "admin";
   const tabbed = !admin && (mode === "login" || mode === "register");
