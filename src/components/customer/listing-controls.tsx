@@ -13,6 +13,7 @@ export function ListingView({
   basePath,
   initial,
   fields,
+  categories,
   locations,
   ads,
   total,
@@ -22,6 +23,8 @@ export function ListingView({
   basePath: string;
   initial: Record<string, string>;
   fields: FieldDef[];
+  /** When given (search page), a category filter is added to the filters. */
+  categories?: { slug: string; name: string }[];
   locations: LocationOption[];
   ads: PublicAd[];
   total: number;
@@ -49,6 +52,14 @@ export function ListingView({
       go(next);
       setOpen(false);
     }}>
+      {categories && categories.length > 0 && (
+        <label className="block text-sm font-medium">Category
+          <Dropdown tall name="category" defaultValue={initial.category || ""} aria-label="Category" className="mt-1">
+            <option value="">All categories</option>
+            {categories.map((category) => <option key={category.slug} value={category.slug}>{category.name}</option>)}
+          </Dropdown>
+        </label>
+      )}
       <label className="block text-sm font-medium">Minimum price<input name="minPrice" defaultValue={initial.minPrice || ""} className="mt-1 w-full rounded-xl border bg-background px-3 py-2" /></label>
       <label className="block text-sm font-medium">Maximum price<input name="maxPrice" defaultValue={initial.maxPrice || ""} className="mt-1 w-full rounded-xl border bg-background px-3 py-2" /></label>
       <label className="block text-sm font-medium">Location

@@ -247,13 +247,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <div className="absolute inset-0 bg-slate-900/30" />
         </div>
         <div className="relative shrink-0 p-3">
-         <div className="flex h-[88px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-white px-4 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.5)]">
+         <div className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl bg-white shadow-[0_8px_24px_-12px_rgba(0,0,0,0.5)] ${collapsed ? "h-[88px] px-4 md:h-14 md:px-1" : "h-[88px] px-4"}`}>
           <Link href="/admin" className={`flex items-center justify-center ${collapsed ? "md:hidden" : ""}`} aria-label="Town Port admin">
             <BrandLogo priority />
           </Link>
           <span className={`text-[10.5px] font-semibold uppercase tracking-[0.2em] text-inkmute ${collapsed ? "md:hidden" : ""}`}>Admin console</span>
           <Link href="/admin" className={collapsed ? "hidden md:block" : "hidden"} aria-label="Town Port admin">
-            <BrandIcon />
+            <BrandIcon className="h-auto w-11" />
           </Link>
          </div>
         </div>

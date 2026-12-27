@@ -42,8 +42,8 @@ function GoogleButton({ next, register }: { next?: string; register: boolean }) 
   if (!GOOGLE_ON) return null;
   return (
     <div className="mt-3">
-      <a href={`/api/auth/google/start?next=${encodeURIComponent(next || "/")}`} className="flex h-11 w-full items-center justify-center gap-3 rounded-lg border bg-card text-sm font-semibold text-foreground transition hover:bg-muted">
-        <GoogleIcon /> {register ? "Sign up with Google" : "Continue with Google"}
+      <a href={`/api/auth/google/start?next=${encodeURIComponent(next || "/")}`} className="group flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-[#dadce0] bg-white text-[15px] font-semibold text-[#3c4043] shadow-sm transition hover:border-[#c6c9cc] hover:bg-[#f8f9fa] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 active:scale-[0.99]">
+        <span className="grid h-7 w-7 place-items-center rounded-full bg-white"><GoogleIcon /></span> {register ? "Sign up with Google" : "Continue with Google"}
       </a>
       {register && <p className="mt-1.5 text-center text-xs text-muted-foreground">By continuing you accept the <Link className="underline" href="/terms">terms</Link> and <Link className="underline" href="/privacy">privacy policy</Link>.</p>}
       <div className="mt-3 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or use your email<span className="h-px flex-1 bg-border" /></div>
@@ -242,7 +242,7 @@ export function AuthPanel(props: { mode: "login" | "register" | "forgot" | "rese
 
       <main className={`relative z-10 w-full ${tabbed && tab === "register" ? "max-w-md sm:max-w-2xl" : "max-w-md"}`}>
         <div className="rounded-2xl bg-card px-5 pb-5 pt-5 shadow-xl sm:px-8">
-          <Link href={admin ? "/admin/login" : "/"} aria-label="Town Port" className="mb-3 flex justify-center"><BrandLogo priority className="h-10" /></Link>
+          <Link href={admin ? "/admin/login" : "/"} aria-label="Town Port" className="mb-3 flex justify-center"><BrandLogo priority className="h-14" /></Link>
 
         {admin && <p className="mb-2 flex justify-center"><span className="rounded-md bg-emerald-700 px-2.5 py-1 text-xs font-bold text-white">Admin panel</span></p>}
 
