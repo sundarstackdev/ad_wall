@@ -41,12 +41,12 @@ function GoogleIcon() {
 function GoogleButton({ next, register }: { next?: string; register: boolean }) {
   if (!GOOGLE_ON) return null;
   return (
-    <div className="mt-5">
+    <div className="mt-3">
       <a href={`/api/auth/google/start?next=${encodeURIComponent(next || "/")}`} className="flex h-11 w-full items-center justify-center gap-3 rounded-lg border bg-card text-sm font-semibold text-foreground transition hover:bg-muted">
         <GoogleIcon /> {register ? "Sign up with Google" : "Continue with Google"}
       </a>
-      {register && <p className="mt-2 text-center text-xs text-muted-foreground">By continuing you accept the <Link className="underline" href="/terms">terms</Link> and <Link className="underline" href="/privacy">privacy policy</Link>.</p>}
-      <div className="mt-4 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or use your email<span className="h-px flex-1 bg-border" /></div>
+      {register && <p className="mt-1.5 text-center text-xs text-muted-foreground">By continuing you accept the <Link className="underline" href="/terms">terms</Link> and <Link className="underline" href="/privacy">privacy policy</Link>.</p>}
+      <div className="mt-3 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or use your email<span className="h-px flex-1 bg-border" /></div>
     </div>
   );
 }
@@ -122,16 +122,26 @@ function AuthForm({
   const subtitle = mode === "login" ? (admin ? "Sign in to manage ads, local pros and reports." : "Sign in to post ads and manage your listings.") : mode === "register" ? "Post your first ad or list your trade in a few minutes." : mode === "forgot" ? "We will email you a link to set a new password." : "Pick a strong password you have not used elsewhere.";
   const iconClass = "pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground";
   const withIcon = `${field} pl-10`;
+  const reg = mode === "register";
+  const wide = reg ? "sm:col-span-2" : "";
+  const strength = (
+    <div className={reg ? "self-end pb-1" : ""}>
+      <div className="grid grid-cols-4 gap-1">
+        {[0, 1, 2, 3].map((index) => <div key={index} className={`h-1.5 rounded-full transition-colors ${score > index ? "bg-emerald-500" : "bg-muted"}`} />)}
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground">{labels[score]}. Use 8 or more characters with upper and lower case letters, a number and a symbol.</p>
+    </div>
+  );
   return (
     <>
       <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="relative">
           <div className="text-center">
-            <h1 className="font-display text-2xl font-bold text-foreground">{title}</h1>
+            <h1 className="font-display text-xl sm:text-2xl font-bold text-foreground">{title}</h1>
             <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
           </div>
 
           {portal === "customer" && (mode === "login" || mode === "register") && <GoogleButton next={next} register={mode === "register"} />}
-          <div className="mt-5 space-y-4">
+          <div className={reg ? "mt-4 grid gap-x-4 gap-y-2.5 sm:grid-cols-2" : "mt-5 space-y-4"}>
             <input tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" {...form.register("website" as never)} />
             {mode === "register" && (
               <label className={`${labelClass}`}><span className={legend}>Full name</span>
@@ -163,20 +173,14 @@ function AuthForm({
                 <FieldError message={(form.formState.errors as { password?: { message?: string } }).password?.message} />
               </label>
             )}
-            {(mode === "register" || mode === "reset") && password && (
-              <div>
-                <div className="grid grid-cols-4 gap-1">
-                  {[0, 1, 2, 3].map((index) => <div key={index} className={`h-1.5 rounded-full transition-colors ${score > index ? "bg-emerald-500" : "bg-muted"}`} />)}
-                </div>
-                <p className="mt-1 text-xs text-muted-foreground">{labels[score]}. Use 8 or more characters with upper and lower case letters, a number and a symbol.</p>
-              </div>
-            )}
+            {mode === "reset" && password && strength}
             {(mode === "register" || mode === "reset") && (
               <label className={`${labelClass}`}><span className={legend}>Confirm password</span>
                 <span className="relative block"><input type={show ? "text" : "password"} className={withIcon} {...form.register("confirmPassword" as never)} /><Lock className={iconClass} /></span>
                 <FieldError message={(form.formState.errors as { confirmPassword?: { message?: string } }).confirmPassword?.message} />
               </label>
             )}
+            {reg && (password ? strength : <p className="self-end pb-2 text-xs text-muted-foreground">Use 8 or more characters with upper and lower case letters, a number and a symbol.</p>)}
             {mode === "login" && (
               <label className={`flex items-center justify-between gap-2 text-sm text-foreground`}>
                 <span className="flex items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-[hsl(var(--primary))]" {...form.register("remember" as never)} /> Remember me</span>
@@ -184,17 +188,17 @@ function AuthForm({
               </label>
             )}
             {mode === "register" && (
-              <label className="flex items-start gap-2 text-sm">
+              <label className="flex items-start gap-2 text-sm sm:col-span-2">
                 <input type="checkbox" className="mt-1 h-4 w-4 accent-[hsl(var(--primary))]" {...form.register("acceptTerms" as never)} />
                 <span>I accept the <Link className="font-medium text-primary underline" href="/terms">terms</Link> and <Link className="font-medium text-primary underline" href="/privacy">privacy policy</Link>.</span>
               </label>
             )}
-            <FieldError message={(form.formState.errors as { acceptTerms?: { message?: string } }).acceptTerms?.message} />
-            <button disabled={pending} className={`flex w-full items-center justify-center gap-2 rounded-lg ${admin ? "bg-emerald-700 hover:bg-emerald-800" : "bg-[#e8620c] hover:bg-[#d4570a]"} py-3 text-sm font-semibold text-white transition disabled:opacity-70`}>
+            <div className={wide}><FieldError message={(form.formState.errors as { acceptTerms?: { message?: string } }).acceptTerms?.message} /></div>
+            <button disabled={pending} className={`${wide} flex w-full items-center justify-center gap-2 rounded-lg ${admin ? "bg-emerald-700 hover:bg-emerald-800" : "bg-[#e8620c] hover:bg-[#d4570a]"} py-3 text-sm font-semibold text-white transition disabled:opacity-70`}>
               {pending && <RingSpinner className="h-4 w-4" />}
               {pending ? "Please wait…" : mode === "login" ? "Sign in" : mode === "register" ? "Create account" : mode === "forgot" ? "Send reset link" : "Update password"}
             </button>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div className={`${wide} flex flex-wrap items-center justify-between gap-2 text-sm`}>
               {portal === "customer" && mode === "login" && <span className="text-muted-foreground">New here? <button type="button" className="font-medium text-primary underline-offset-4 hover:underline" onClick={() => onSwitch?.("register")}>Create an account</button></span>}
               {portal === "customer" && mode === "register" && <span className="text-muted-foreground">Already registered? <button type="button" className="font-medium text-primary underline-offset-4 hover:underline" onClick={() => onSwitch?.("login")}>Sign in</button></span>}
               {(mode === "forgot" || mode === "reset" || (admin && mode !== "login")) && <Link className="font-medium text-primary hover:underline" href={portal === "admin" ? "/admin/login" : "/login"}>Back to sign in</Link>}
@@ -232,18 +236,18 @@ export function AuthPanel(props: { mode: "login" | "register" | "forgot" | "rese
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center px-4 pb-10 pt-20 sm:py-16">
+    <div className="relative flex min-h-screen items-center justify-center px-4 pb-10 pt-20 sm:py-6">
       <AuthBackdrop admin={admin} />
       <Link href="/" className="absolute left-4 top-4 z-20 inline-flex items-center gap-2 rounded-lg bg-black/40 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-black/60 sm:left-6 sm:top-6"><ArrowLeft className="h-4 w-4" /> Back to site</Link>
 
-      <main className="relative z-10 w-full max-w-md">
-        <div className="rounded-2xl bg-card px-5 pb-6 pt-6 shadow-xl sm:px-8">
-          <Link href={admin ? "/admin/login" : "/"} aria-label="Town Port" className="mb-5 flex justify-center"><BrandLogo priority className="h-11" /></Link>
+      <main className={`relative z-10 w-full ${tabbed && tab === "register" ? "max-w-md sm:max-w-2xl" : "max-w-md"}`}>
+        <div className="rounded-2xl bg-card px-5 pb-5 pt-5 shadow-xl sm:px-8">
+          <Link href={admin ? "/admin/login" : "/"} aria-label="Town Port" className="mb-3 flex justify-center"><BrandLogo priority className="h-10" /></Link>
 
         {admin && <p className="mb-2 flex justify-center"><span className="rounded-md bg-emerald-700 px-2.5 py-1 text-xs font-bold text-white">Admin panel</span></p>}
 
         {tabbed && (
-          <div role="tablist" aria-label="Sign in or register" className="mb-5 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+          <div role="tablist" aria-label="Sign in or register" className="mb-3 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
             {([["login", "Sign in"], ["register", "Register"]] as const).map(([key, label]) => (
               <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => switchTo(key)} className={`relative rounded-md py-2 text-sm font-semibold transition-colors ${tab === key ? "text-white" : "text-muted-foreground hover:text-foreground"}`}>
                 {tab === key && <motion.span layoutId="auth-tab-pill" className="absolute inset-0 rounded-md bg-[#23399a]" transition={{ duration: 0.2 }} />}
